@@ -96,12 +96,6 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           ls -la "$RUNNER_TEMP/export"
 
-      - uses: actions/upload-artifact@v5
-        with:
-          name: TuDienYHCT-ipa
-          path: ${{ runner.temp }}/export/*.ipa
-          retention-days: 14
-
       - name: Gửi lên App Store Connect
         if: github.event_name == 'push' || inputs.upload
         run: |
