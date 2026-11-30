@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Tạo thư mục www/ cho bản iOS từ vibe/public (bản web đang chạy).
+
+- Chép mọi tệp trừ models/ (mô hình 3D tải trong CI từ tudienyhct.io.vn, xem models.txt),
+  admin.html, ads.txt, sw.js.
+- Tắt quảng cáo (AdSense không được dùng trong WebView của app).
+- Đánh dấu window.YHCT_NATIVE = 'ios' để pwa.js không mời cài app / đăng ký service worker.
+- Gửi ảnh lưỡi: bản iOS chưa hỗ trợ, báo người dùng dùng trang web.
+
+Chạy: python3 scripts/prepare_www.py ../vibe/public
+"""
+import os, shutil, sys
+
+SRC = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '../vibe/public')
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DST = os.path.join(HERE, 'www')
+SKIP = {'models', 'admin.html', 'ads.txt', 'sw.js'}
+
+
+def patch(path, pairs):
+    s = open(path, encoding='utf-8').read()
+    for old, new in pairs:
+        if old not in s:
+            raise SystemExit('Không tìm thấy đoạn cần vá trong %s: %r' % (path, old[:80]))
+        s = s.replace(old, new, 1)
+    open(path, 'w', encoding='utf-8').write(s)
+
+
+if os.path.isdir(DST):
+    shutil.rmtree(DST)
+os.makedirs(DST)
+for name in os.listdir(SRC):
+    if name in SKIP:
+        continue
+    a, b = os.path.join(SRC, name), os.path.join(DST, name)
+    (shutil.copytree if os.path.isdir(a) else shutil.copy2)(a, b)
+
+# Danh sách mô hình để CI tải về
+models = sorted(f for f in os.listdir(os.path.join(SRC, 'models')) if f.endswith('.glb'))
+open(os.path.join(HERE, 'models.txt'), 'w').write('\n'.join(models) + '\n')
+
+# 1) Cờ native: đặt trước mọi script khác
+patch(os.path.join(DST, 'index.html'), [
+    ('<head>', '<head>\n<script>window.YHCT_NATIVE = \'ios\';</script>'),
+    # Gửi ảnh lưỡi chưa hỗ trợ trên iOS
+    ("fetch('/api/tongue', { method: 'POST', body: fd })",
+     "(window.YHCT_NATIVE ? Promise.reject(new Error('native')) : fetch('/api/tongue', { method: 'POST', body: fd }))"),
+    ("S.err = 'Chưa gửi được ảnh. Hãy kiểm tra kết nối mạng rồi thử lại.';",
+     "S.err = window.YHCT_NATIVE ? 'Bản iPhone chưa gửi được ảnh lưỡi. Bạn có thể đóng góp ảnh trên trang web tudienyhct.io.vn.' : 'Chưa gửi được ảnh. Hãy kiểm tra kết nối mạng rồi thử lại.';"),
+])
+
+# 2) Tắt quảng cáo
+open(os.path.join(DST, 'ads-config.js'), 'w', encoding='utf-8').write(
+    "// Bản iOS: không hiện quảng cáo.\nwindow.YHCT_ADS = { client: '', slot: '', autoAds: false, rewardedTest: false };\n")
+
+# 3) pwa.js: không đăng ký service worker, không mời cài app
+patch(os.path.join(DST, 'pwa.js'), [
+    ("if ('serviceWorker' in navigator && location.protocol !== 'file:') {",
+     "if (!window.YHCT_NATIVE && 'serviceWorker' in navigator && location.protocol !== 'file:') {"),
+    ("if (isIOS && !standalone && !snoozed()) setTimeout(offer, 4000);",
+     "if (isIOS && !standalone && !window.YHCT_NATIVE && !snoozed()) setTimeout(offer, 4000);"),
+])
+
+print('www/ xong:', len(os.listdir(DST)), 'mục;', len(models), 'mô hình trong models.txt')

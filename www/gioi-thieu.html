@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giới thiệu – Từ điển YHCT</title>
+<meta name="description" content="Từ điển YHCT: ứng dụng web miễn phí tra cứu huyệt vị trên mô hình 3D, dược liệu, bài thuốc, biện chứng luận trị và ôn thi Y học cổ truyền. Thông tin liên hệ.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif:wght@700&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+:root { --bg: #F3F6F6; --surface: #FFFFFF; --fg: #0B6E69; --muted: #4A5B59; --line: #DCE5E4; --accent: #0B6E69; --seal-a: #0E7F79; --seal-b: #0B6E69; --ring: #9ED9D3; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0E1514; --surface: #16201E; --fg: #EAF0EF; --muted: #C9D6D4; --line: #26332F; --accent: #9ED9D3; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px max(18px, env(safe-area-inset-left)) 56px; display: grid; gap: 22px; }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.seal { flex: none; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(180deg, var(--seal-a), var(--seal-b)); box-shadow: inset 0 0 0 3px var(--seal-b), inset 0 0 0 5px var(--ring); color: #fff; display: grid; place-items: center; font: 900 28px "Noto Serif TC", serif; }
+.brand b { display: block; font: 700 24px/1.2 "Noto Serif", Georgia, serif; }
+.brand span { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.seal.logo { background: none; box-shadow: none; object-fit: contain; }
+h1 { font: 700 30px/1.2 "Noto Serif", Georgia, serif; margin: 6px 0 0; text-wrap: balance; }
+h2 { font: 700 20px/1.3 "Noto Serif", Georgia, serif; margin: 0 0 8px; }
+p { margin: 0 0 10px; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.lead { font-size: 18px; color: var(--muted); }
+.cta { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 14px; }
+@media (prefers-color-scheme: dark) { .cta { color: #062016; } }
+.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mail code { font: 600 16px "Be Vietnam Pro", system-ui, sans-serif; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; user-select: all; word-break: break-all; }
+.mail button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+a { color: var(--accent); }
+.note { font-size: 14px; color: var(--muted); }
+footer { text-align: center; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="./"><img class="seal logo" src="icons/logo.webp" alt="" width="56" height="56"><span><b>Từ điển YHCT</b><span>Y học cổ truyền</span></span></a>
+
+  <div>
+    <h1>Giới thiệu Từ điển YHCT</h1>
+    <p class="lead">Ứng dụng web miễn phí giúp sinh viên, học viên và người làm nghề Y học cổ truyền tra cứu, ôn tập và đối chiếu kiến thức ngay trên điện thoại, kể cả khi không có mạng.</p>
+    <p><a class="cta" href="./">Mở ứng dụng</a></p>
+  </div>
+
+  <section>
+    <h2>Ứng dụng có gì</h2>
+    <ul>
+      <li><b>Huyệt vị trên mô hình 3D:</b> mô hình người tư thế giải phẫu, xem theo 14 kinh, theo vùng, nhóm huyệt đặc hiệu, theo bệnh; 410 huyệt gồm 361 huyệt của 14 đường kinh và các huyệt ngoài kinh thông dụng; vị trí, giải phẫu, tác dụng, cách châm và lưu ý an toàn.</li>
+      <li><b>Dược liệu:</b> 817 vị thuốc với tính, vị, quy kinh, công năng, chủ trị, liều dùng và kiêng kỵ.</li>
+      <li><b>Phương tễ:</b> 268 bài thuốc kinh điển, thành phần theo quân – thần – tá – sứ, cách dùng và gia giảm.</li>
+      <li><b>Biện chứng luận trị:</b> 107 bệnh chứng thuộc Nội, Phụ, Nhi, Ngoại, Ngũ quan, mỗi thể có triệu chứng, lưỡi, mạch, pháp, phương và phương huyệt.</li>
+      <li><b>Công cụ lâm sàng:</b> kiểm tra tương kỵ (thập bát phản, thập cửu úy, liều, thai kỳ), biện chứng bát cương, hội chứng tạng phủ, thiệt chẩn, mạch chẩn, tý ngọ lưu chú, âm dương – ngũ hành.</li>
+      <li><b>Trợ lý biện chứng:</b> chọn nhanh tứ chẩn, bộ máy chạy ngay trên máy đối chiếu với 449 thể bệnh và cho thấy điểm từng phần, thể cần phân biệt. Kết quả là gợi ý; bác sĩ tự sửa phương, xem khung liều từng vị, lưu nghiệm phương và hồ sơ theo dõi tái khám ngay trên máy. Có thể tự gắn khóa AI của mình để phân tích sâu hơn.</li>
+      <li><b>Ảnh lưỡi:</b> hướng dẫn chụp chuẩn, cắt khung, tự đánh dấu đặc điểm và so với atlas; tự nguyện đóng góp ảnh ẩn danh để xây dựng dữ liệu ảnh lưỡi thực tế của người Việt.</li>
+      <li><b>Học tập:</b> thẻ ghi nhớ lặp lại ngắt quãng, trắc nghiệm, thi thử, luyện tìm huyệt, luyện biện chứng với ca ngẫu nhiên; thư viện 19 bài giảng lý luận, tóm tắt sách kinh điển và trích dẫn.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Nguồn tham khảo</h2>
+    <p>Nội dung được tổng hợp và viết lại bằng lời văn riêng từ các tài liệu chuyên môn, trong đó có:</p>
+    <ul>
+      <li>Bộ Y tế. Dược điển Việt Nam V (2017) — chuyên luận dược liệu.</li>
+      <li>WHO Regional Office for the Western Pacific. WHO Standard Acupuncture Point Locations in the Western Pacific Region (2008).</li>
+      <li>Bộ Y tế. Danh mục kỹ thuật và quy trình chuyên môn YHCT.</li>
+      <li>Trường ĐH Y Hà Nội – Khoa YHCT. Châm cứu học; Lý luận cơ bản YHCT; Nội khoa YHCT.</li>
+      <li>Bộ Y tế. Dược học cổ truyền; Phương tễ học (giáo trình đào tạo bác sĩ YHCT).</li>
+      <li>Đỗ Tất Lợi. Những cây thuốc và vị thuốc Việt Nam.</li>
+      <li>Pharmacopoeia of the People’s Republic of China (2020), Vol. I.</li>
+      <li>Mô hình người 3D và mô hình 3D của 809 vị thuốc dựng bằng AI: ảnh mẫu tạo bằng Grok (xAI) và Gemini (Google), dựng thành mô hình 3D bằng Meshy (meshy.ai) và Tripo (tripo3d.ai). Mô hình chỉ có tính minh họa hình dạng dược liệu.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Lưu ý về nội dung y khoa</h2>
+    <p>Từ điển YHCT là tài liệu <b>tham khảo phục vụ học tập</b>. Nội dung không thay thế chẩn đoán và chỉ định điều trị của thầy thuốc. Không tự dùng thuốc hay châm cứu dựa trên ứng dụng. Mô hình 3D chỉ có tính minh họa; vị trí huyệt cần xác định trên người bệnh theo giáo trình.</p>
+  </section>
+
+  <section>
+    <h2>Miễn phí cho cộng đồng</h2>
+    <p>Ứng dụng miễn phí, không cần tài khoản. Chi phí duy trì được bù đắp bằng quảng cáo của Google hiển thị ở một số trang tra cứu; quảng cáo không xuất hiện trong mục Trợ lý biện chứng, mô hình 3D, bài thi và công cụ kiểm tra tương kỵ. Xem thêm <a href="chinh-sach-quyen-rieng-tu.html">Chính sách quyền riêng tư</a>.</p>
+  </section>
+
+  <section id="lien-he">
+    <h2>Liên hệ</h2>
+    <p>Góp ý nội dung, báo lỗi hoặc hợp tác, vui lòng gửi email:</p>
+    <div class="mail"><code id="mail">trinhxuanthang2469@gmail.com</code><button type="button" id="copy">Sao chép</button><a href="mailto:trinhxuanthang2469@gmail.com">Gửi email</a></div>
+    <p class="note" style="margin-top:10px">Mỗi trang huyệt, vị thuốc, bài thuốc, bệnh chứng đều có nút “Góp ý mục này”. Khi báo lỗi nội dung, hãy ghi rõ tên mục (huyệt, vị thuốc, bài thuốc…) và tài liệu bạn đối chiếu. Vui lòng không gửi thông tin định danh của người bệnh.</p>
+  </section>
+
+  <footer><a href="./">Mở ứng dụng</a><a href="chinh-sach-quyen-rieng-tu.html">Chính sách quyền riêng tư</a><span style="flex-basis:100%">© 2026 Từ điển YHCT</span></footer>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var b = this, t = document.getElementById('mail').textContent;
+  function done() { b.textContent = 'Đã sao chép'; setTimeout(function () { b.textContent = 'Sao chép'; }, 1600); }
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { window.getSelection().selectAllChildren(document.getElementById('mail')); });
+  else window.getSelection().selectAllChildren(document.getElementById('mail'));
+});
+</script>
+</body>
+</html>

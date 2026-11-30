@@ -1,0 +1,69 @@
+{
+  "id": "./",
+  "name": "Từ điển YHCT",
+  "short_name": "Từ điển YHCT",
+  "description": "Tra cứu huyệt vị trên mô hình 3D, dược liệu, bài thuốc, biện chứng luận trị và ôn thi Y học cổ truyền.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F6F6",
+  "theme_color": "#F3F6F6",
+  "categories": [
+    "education",
+    "medical",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/1-tra-cuu.webp",
+      "sizes": "585x1266",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Khám bệnh: tứ chẩn, công cụ lâm sàng, ca mẫu"
+    },
+    {
+      "src": "icons/2-huyet-3d.webp",
+      "sizes": "585x1266",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "410 huyệt trên mô hình 3D"
+    },
+    {
+      "src": "icons/3-bien-chung.webp",
+      "sizes": "585x1266",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Biện chứng luận trị"
+    },
+    {
+      "src": "icons/4-vi-thuoc-3d.webp",
+      "sizes": "585x1266",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Mô hình 3D của 809 vị thuốc"
+    }
+  ]
+}

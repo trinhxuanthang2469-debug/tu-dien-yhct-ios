@@ -1,0 +1,15 @@
+{
+  "appId": "vn.tudienyhct.app",
+  "appName": "Từ điển YHCT",
+  "webDir": "www",
+  "backgroundColor": "#F3F6F6",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "capacitor",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#F3F6F6", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": false, "style": "LIGHT", "backgroundColor": "#F3F6F6" }
+  }
+}
