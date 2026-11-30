@@ -7100,7 +7100,7 @@ var App = (function () {
   ];
   // Khi chạy trong app iOS/Android (Capacitor) chưa có máy chủ AI riêng: ẩn tab Bệnh án AI
   A.NATIVE = !!window.YHCT_NATIVE || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  if (A.NATIVE) TABS = TABS.filter(function (t) { return t.k !== 'benhan'; });
+  /* iOS: giữ tab Khám */
   A.TABS = TABS;
   var nav = { tab: 'tracuu', stacks: {}, scroll: {} };
   TABS.forEach(function (t) { nav.stacks[t.k] = [JSON.parse(JSON.stringify(t.root))]; });

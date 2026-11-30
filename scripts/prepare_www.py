@@ -42,6 +42,10 @@ open(os.path.join(HERE, 'models.txt'), 'w').write('\n'.join(models) + '\n')
 # 1) Cờ native: đặt trước mọi script khác
 patch(os.path.join(DST, 'index.html'), [
     ('<head>', '<head>\n<script>window.YHCT_NATIVE = \'ios\';</script>'),
+    # Từ v59 tab đầu 'benhan' là trang Khám (có công cụ chạy trên máy, AI dùng khóa riêng vẫn được),
+    # nên bản iOS giữ tab này thay vì ẩn như code native cũ.
+    ("if (A.NATIVE) TABS = TABS.filter(function (t) { return t.k !== 'benhan'; });",
+     "/* iOS: giữ tab Khám */"),
     # Gửi ảnh lưỡi chưa hỗ trợ trên iOS
     ("fetch('/api/tongue', { method: 'POST', body: fd })",
      "(window.YHCT_NATIVE ? Promise.reject(new Error('native')) : fetch('/api/tongue', { method: 'POST', body: fd }))"),
