@@ -94,6 +94,10 @@
   async function attempt(input, opts, wantJson, model, level) {
     var key = get(KEY), viaApp = !key && APP.enabled;
     if (!key && !viaApp) throw err('bad_key');
+    if (window.YHCT_NATIVE && !viaApp && get('yhct_ai_consent') !== '1') {
+      if (!window.confirm('Gửi dữ liệu cho Google Gemini?\n\nĐể phân tích, nội dung bạn nhập (triệu chứng, lưỡi, mạch, tuổi, giới, ghi chú) và ảnh nếu có sẽ được gửi tới Google Gemini bằng khóa AI của bạn. Ứng dụng không lưu các dữ liệu này trên máy chủ. Không nhập họ tên, số điện thoại, số giấy tờ của người bệnh.\n\nBấm OK để đồng ý gửi.')) throw err('cancelled');
+      put('yhct_ai_consent', '1');
+    }
     var msgs = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
     var contents = msgs.map(function (m) { return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }; });
     if (opts.images && opts.images.length) {
@@ -299,6 +303,46 @@
     });
     return gisP;
   }
+  // Trình duyệt nhúng trong app khác (Facebook, Messenger, Zalo, Instagram, TikTok…): Google CHẶN đăng nhập ở đây
+  // (lỗi 403 disallowed_useragent) → hướng dẫn mở bằng Chrome/Safari.
+  function inAppBrowser() {
+    var ua = navigator.userAgent || '';
+    if (/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Zalo|ZaloTheme|Line\/|MicroMessenger|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter|LinkedInApp|Pinterest|KAKAOTALK|CocCoc.*InApp/i.test(ua)) return true;
+    if (/Android/i.test(ua) && /; wv\)/.test(ua)) return true;            // WebView Android trần
+    return false;
+  }
+  function appName() {
+    var ua = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua) ? 'Facebook' : /Zalo/i.test(ua) ? 'Zalo' : /Instagram/i.test(ua) ? 'Instagram' : /TikTok|musical_ly|Bytedance/i.test(ua) ? 'TikTok' : 'ứng dụng này';
+  }
+  // App đã cài (TWA trên Google Play hoặc PWA): cửa sổ bật lên của Google hay không gửi kết quả về → dùng kiểu chuyển trang
+  function standalone() {
+    try { if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) return true; } catch (e) { }
+    return navigator.standalone === true || /^android-app:/.test(document.referrer || '');
+  }
+  var RESUME = 'yhct_ai_resume';
+  function saveCase() {
+    try {
+      var A = window.App && window.App.AI; if (!A) return;
+      sessionStorage.setItem(RESUME, JSON.stringify({ t: Date.now(), mode: A.mode, input: A.input, rec: A.rec, free: A.free, plan: A.plan, prio: A.prio }));
+    } catch (e) { }
+  }
+  // Quay về từ trang Google (ux_mode redirect): /?login=ok|fail|csrf|off|bad
+  function afterRedirect() {
+    var m = /[?&]login=([a-z]+)/.exec(location.search); if (!m) return;
+    var n = /[?&]n=([^&]*)/.exec(location.search), A = window.App;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+    if (m[1] === 'ok') put(NAME, n ? decodeURIComponent(n[1]) : '');
+    try {
+      var j = JSON.parse(sessionStorage.getItem(RESUME) || 'null'); sessionStorage.removeItem(RESUME);
+      if (j && A && A.AI && Date.now() - j.t < 3600e3) ['mode', 'input', 'rec', 'free', 'plan', 'prio'].forEach(function (k) { if (j[k] !== undefined) A.AI[k] = j[k]; });
+    } catch (e) { }
+    setTimeout(function () {
+      if (!A) return;
+      if (A.toAI) A.toAI();
+      if (A.toast) A.toast(m[1] === 'ok' ? 'Đã đăng nhập' + (n && n[1] ? ': ' + decodeURIComponent(n[1]) : '') + '. Bấm lại nút Phân tích để dùng AI.' : 'Đăng nhập Google chưa thành công. Hãy thử lại.');
+    }, 400);
+  }
   // hộp thoại đăng nhập; xong thì máy chủ đặt cookie phiên. Bấm "Để sau" → 'cancelled'
   function signIn() {
     return new Promise(function (resolve, reject) {
@@ -314,9 +358,24 @@
         '<div class="btns"><button class="btn ghost" data-g="no">Để sau</button></div></div>';
       el.querySelector('[data-g=no]').onclick = function () { close(err('cancelled')); };
       var box = el.querySelector('#aigate-g'), msg = el.querySelector('#aigate-m');
-      loadGis().then(function () {
-        if (closed) return;
-        google.accounts.id.initialize({
+      if (inAppBrowser()) {
+        var url = location.origin + location.pathname, isAnd = /Android/i.test(navigator.userAgent);
+        box.style.display = 'block';
+        box.innerHTML = '<p><b>Google không cho đăng nhập trong trình duyệt của ' + esc(appName()) + '.</b> Hãy mở trang bằng ' + (isAnd ? 'Chrome' : 'Safari') + ': bấm nút <b>⋯</b> ở góc màn hình → <b>Mở bằng trình duyệt</b>' + (isAnd ? ', hoặc bấm nút dưới đây' : '') + '.</p>' +
+          '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap">' + (isAnd ? '<a class="btn" href="intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end">Mở bằng Chrome</a>' : '') +
+          '<button class="btn ghost" data-g="copy">Sao chép liên kết</button></div>';
+        var cp = box.querySelector('[data-g=copy]');
+        cp.onclick = function () {
+          var done = function () { msg.textContent = 'Đã sao chép. Dán vào Chrome hoặc Safari để mở.'; };
+          try { navigator.clipboard.writeText(url).then(done, function () { msg.textContent = url; }); } catch (e) { msg.textContent = url; }
+        };
+        return;
+      }
+      var redirect = standalone();
+      function startGis(useRedirect) {
+        google.accounts.id.initialize(useRedirect ? {
+          client_id: APP.login.clientId, auto_select: false, ux_mode: 'redirect', login_uri: location.origin + '/api/auth/google/redirect'
+        } : {
           client_id: APP.login.clientId, auto_select: false, cancel_on_tap_outside: false, use_fedcm_for_button: true,
           callback: function (r) {
             msg.textContent = 'Đang xác nhận…';
@@ -331,7 +390,18 @@
           }
         });
         box.textContent = '';
-        google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', locale: 'vi', width: Math.min(300, box.clientWidth || 300) });
+        google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', locale: 'vi', width: Math.min(300, box.clientWidth || 300), click_listener: function () { if (useRedirect) saveCase(); } });
+      }
+      loadGis().then(function () {
+        if (closed) return;
+        startGis(redirect);
+        if (!redirect) {
+          // dự phòng: cửa sổ bật lên bị chặn hoặc không gửi kết quả về → đăng nhập bằng cách chuyển sang trang Google
+          var alt = document.createElement('p'); alt.className = 'muted small';
+          alt.innerHTML = 'Bấm nút mà không đăng nhập được? <button class="link" data-g="alt">Đăng nhập bằng trang Google</button>';
+          box.parentNode.insertBefore(alt, msg);
+          alt.querySelector('[data-g=alt]').onclick = function () { alt.remove(); startGis(true); msg.textContent = 'Bấm nút Google ở trên; sau khi đăng nhập, trang sẽ quay lại đây.'; };
+        }
       }, function () { box.textContent = 'Không tải được nút đăng nhập Google. Kiểm tra mạng (hoặc trình chặn quảng cáo/theo dõi) rồi thử lại.'; });
     });
   }
@@ -420,6 +490,7 @@
     window.App.aiMode = mode;                       // 'own' | 'app' | null
     window.App.aiApp = function () { return APP; };  // { enabled, model, perDay, perHour, left }
     window.App.aiPass = passInfo;                   // { on, freeLeft, paid } — lượt AI đổi bằng quảng cáo
+    afterRedirect();
     window.App.aiLogin = function () { var L = APP.login || {}; return { required: !!L.required && mode() === 'app', signedIn: !!L.signedIn, name: get(NAME) }; };
   }
   // không gọi apply() ở đây: setFn() sẽ ép chế độ AI; phần Bệnh án tự nhận AI qua window.claude.use('sample')

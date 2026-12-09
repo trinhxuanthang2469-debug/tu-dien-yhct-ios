@@ -65,4 +65,14 @@ patch(os.path.join(DST, 'pwa.js'), [
      "if (isIOS && !standalone && !window.YHCT_NATIVE && !snoozed()) setTimeout(offer, 4000);"),
 ])
 
+# 4) AI dùng khóa riêng: xin đồng ý một lần trước khi gửi dữ liệu ca bệnh tới Google Gemini (Apple 5.1.2(i))
+patch(os.path.join(DST, 'ai-web.js'), [
+    ("if (!key && !viaApp) throw err('bad_key');",
+     "if (!key && !viaApp) throw err('bad_key');\n"
+     "    if (window.YHCT_NATIVE && !viaApp && get('yhct_ai_consent') !== '1') {\n"
+     "      if (!window.confirm('Gửi dữ liệu cho Google Gemini?\\n\\nĐể phân tích, nội dung bạn nhập (triệu chứng, lưỡi, mạch, tuổi, giới, ghi chú) và ảnh nếu có sẽ được gửi tới Google Gemini bằng khóa AI của bạn. Ứng dụng không lưu các dữ liệu này trên máy chủ. Không nhập họ tên, số điện thoại, số giấy tờ của người bệnh.\\n\\nBấm OK để đồng ý gửi.')) throw err('cancelled');\n"
+     "      put('yhct_ai_consent', '1');\n"
+     "    }"),
+])
+
 print('www/ xong:', len(os.listdir(DST)), 'mục;', len(models), 'mô hình trong models.txt')
