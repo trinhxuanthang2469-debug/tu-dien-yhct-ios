@@ -7458,7 +7458,7 @@ var App = (function () {
       '<div class="section"><span class="eyebrow">Dữ liệu trên máy này</span><p class="small muted">Tiến độ học, ghi chú và đánh dấu chỉ lưu trên máy này.' + (A.NATIVE ? '' : ' Bệnh án nhập vào chức năng AI không được lưu lại.') + '</p><div class="btns"><button class="btn small" data-clear="srs">Xóa tiến độ thẻ</button><button class="btn small" data-clear="stats">Xóa thống kê</button><button class="btn small" data-clear="notes">Xóa ghi chú</button><button class="btn small" data-clear="marks">Xóa đánh dấu</button></div></div>' +
       '<div class="section"><span class="eyebrow">Giới thiệu</span><div class="banner gray">' + A.icon('info') + '<div><b>Từ điển YHCT</b> — bản thử nghiệm dành cho sinh viên và bác sĩ học tập. Nội dung tham khảo, không thay thế chẩn đoán và chỉ định điều trị của thầy thuốc. Mô hình 3D là mô hình minh họa, vị trí huyệt cần xác định lại bằng thốn đo trên người bệnh.</div></div>' +
       (window.YHCT_WEB ? '<p class="small"><a class="link" href="gioi-thieu.html">Giới thiệu &amp; liên hệ</a> · <a class="link" href="chinh-sach-quyen-rieng-tu.html">Chính sách quyền riêng tư</a></p>' : '') +
-      '<details class="fold"><summary>Nguồn tham khảo</summary><div class="body"><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">' + REFERENCES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></details></div>',
+      '<details class="fold"><summary>Nguồn tham khảo</summary><div class="body"><p style="margin:0 0 6px"><button class="btn small" data-go="sources">Xem nguồn tham khảo có liên kết</button></p><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">' + REFERENCES.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></details></div>',
       function (el) {
         $$('[data-fz]', el).forEach(function (b) { b.onclick = function () { store.set('fz', parseFloat(b.getAttribute('data-fz'))); A.applyFont(); $$('[data-fz]', el).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
         $$('[data-clear]', el).forEach(function (b) { b.onclick = function () {
@@ -7507,7 +7507,7 @@ var App = (function () {
       if (s.items.length) h += '<div class="msub">' + s.items.map(function (it) { var n = ''; try { n = it[2] ? it[2]() : ''; } catch (e) { } return '<button data-act="mgo" data-m="' + s.tab + '|' + it[0] + '"><span>' + it[1] + '</span>' + (n !== '' ? '<span class="n">' + n + '</span>' : '') + '</button>'; }).join('') + '</div>';
       h += '</div>';
     });
-    h += '<div class="mfoot"><button data-act="settings">' + A.icon('gear') + '<span>Cài đặt</span></button>' +
+    h += '<div class="mfoot"><button data-act="settings">' + A.icon('gear') + '<span>Cài đặt</span></button><button data-go="sources">' + A.icon('info') + '<span>Nguồn tham khảo</span></button>' +
       (window.YHCT_WEB ? '<a href="gioi-thieu.html">' + A.icon('info') + '<span>Giới thiệu &amp; liên hệ</span></a><a href="chinh-sach-quyen-rieng-tu.html">' + A.icon('shield') + '<span>Quyền riêng tư</span></a>' : '') + '</div>';
     return h + '</div>';
   };
@@ -7639,6 +7639,76 @@ var App = (function () {
     var cards = view.querySelectorAll(':scope > article.card, :scope > .card'), last = cards[cards.length - 1] || view.querySelector('.hero');
     if (last) last.insertAdjacentHTML('afterend', '<div class="card"><div class="prose">' + h + '</div></div>');
   };
+
+  // ---------- Nguồn tham khảo (trích dẫn có liên kết, hiện ở trang bệnh chứng, bài thuốc, vị thuốc, huyệt và kết quả biện chứng) ----------
+  var CITES = {
+    byt5013: { t: 'Bộ Y tế. Hướng dẫn chẩn đoán và điều trị bệnh theo y học cổ truyền, kết hợp y học cổ truyền với y học hiện đại (Quyết định 5013/QĐ-BYT ngày 01/12/2020).', u: 'https://luatvietnam.vn/y-te/quyet-dinh-5013-qd-byt-huong-dan-chan-doan-va-dieu-tri-benh-theo-y-hoc-co-truyen-194863-d1.html' },
+    byt5480: { t: 'Bộ Y tế. Hướng dẫn quy trình kỹ thuật chuyên ngành y học cổ truyền (Quyết định 5480/QĐ-BYT ngày 30/12/2020).', u: 'https://luatvietnam.vn/y-te/quyet-dinh-5480-qd-byt-huong-dan-quy-trinh-ky-thuat-chuyen-nganh-y-hoc-co-truyen-196369-d1.html' },
+    whoist: { t: 'WHO. WHO international standard terminologies on traditional Chinese medicine. Geneva: World Health Organization; 2022.', u: 'https://www.who.int/publications/i/item/9789240042322' },
+    whoapl: { t: 'WHO Regional Office for the Western Pacific. WHO standard acupuncture point locations in the Western Pacific Region. Manila; 2008.', u: 'https://medbox.org/document/who-standard-acupuncture-point-locations-in-the-western-pacific-region' },
+    whonom: { t: 'WHO Regional Office for the Western Pacific. Standard acupuncture nomenclature: a brief explanation of 361 classical acupuncture point names. Manila.', u: 'https://www.who.int/publications/i/item/9290611057' },
+    whomono: { t: 'WHO. WHO monographs on selected medicinal plants, Vol. 1. Geneva: World Health Organization; 1999.', u: 'https://www.who.int/publications/i/item/9241545178' },
+    ddvn5: { t: 'Bộ Y tế. Dược điển Việt Nam V (Quyết định 5358/QĐ-BYT ngày 28/11/2017) — chuyên luận dược liệu.', u: 'https://vnras.com/quyet-dinh-5358-qd-byt/' },
+    dtl: { t: 'Đỗ Tất Lợi. Những cây thuốc và vị thuốc Việt Nam. Hà Nội: NXB Y học.', u: '' },
+    chp: { t: 'Chinese Pharmacopoeia Commission. Pharmacopoeia of the People’s Republic of China (2020), Vol. I.', u: '' },
+    gtll: { t: 'Trường Đại học Y Hà Nội – Khoa Y học cổ truyền. Lý luận cơ bản y học cổ truyền; Chẩn đoán học y học cổ truyền (giáo trình).', u: '' },
+    gtnk: { t: 'Trường Đại học Y Hà Nội – Khoa Y học cổ truyền. Nội khoa y học cổ truyền (giáo trình).', u: '' },
+    gtcc: { t: 'Trường Đại học Y Hà Nội – Khoa Y học cổ truyền. Châm cứu học (giáo trình).', u: '' },
+    gtpt: { t: 'Bộ Y tế. Phương tễ học; Dược học cổ truyền (giáo trình đào tạo bác sĩ y học cổ truyền).', u: '' },
+    shl: { t: 'Trương Trọng Cảnh. Thương hàn luận (傷寒論) — nguyên văn, Chinese Text Project.', u: 'https://ctext.org/shang-han-lun' },
+    jgyl: { t: 'Trương Trọng Cảnh. Kim quỹ yếu lược (金匱要略) — nguyên văn, Chinese Text Project.', u: 'https://ctext.org/jin-gui-yao-lue' },
+    hdnk: { t: 'Hoàng đế nội kinh (黃帝內經) — nguyên văn, Chinese Text Project.', u: 'https://ctext.org/huangdi-neijing' }
+  };
+  var CITE_GROUPS = [
+    ['Chẩn đoán, biện chứng và điều trị', ['byt5013', 'gtll', 'gtnk', 'whoist']],
+    ['Huyệt vị và kỹ thuật châm cứu', ['whoapl', 'whonom', 'gtcc', 'byt5480']],
+    ['Dược liệu', ['ddvn5', 'dtl', 'whomono', 'chp', 'gtpt']],
+    ['Phương tễ và kinh điển', ['gtpt', 'shl', 'jgyl', 'hdnk']]
+  ];
+  function citeLi(k) {
+    var c = CITES[k]; if (!c) return '';
+    return '<li>' + A.esc(c.t) + (c.u ? ' <a class="link" href="' + c.u + '" target="_blank" rel="noopener">Mở nguồn</a>' : '') + '</li>';
+  }
+  function classicKeys(src) {
+    var n = A.norm(src || ''), out = [];
+    if (n.indexOf('thuong han') >= 0) out.push('shl');
+    if (n.indexOf('kim quy') >= 0) out.push('jgyl');
+    if (n.indexOf('noi kinh') >= 0 || n.indexOf('to van') >= 0 || n.indexOf('linh khu') >= 0) out.push('hdnk');
+    return out;
+  }
+  // kind: 'disease' | 'formula' | 'herb' | 'point' | 'dx' (kết quả biện chứng / AI); obj: dữ liệu của trang
+  A.citeBox = function (kind, obj) {
+    var keys = [], extra = '';
+    if (kind === 'disease') keys = ['byt5013', 'gtnk', 'gtll', 'whoist'];
+    else if (kind === 'point') keys = ['whoapl', 'whonom', 'gtcc', 'byt5480'];
+    else if (kind === 'herb') keys = ['ddvn5', 'dtl', 'whomono', 'gtpt'];
+    else if (kind === 'formula') {
+      keys = classicKeys(obj && obj.src).concat(['gtpt', 'byt5013']);
+      if (obj && obj.src) extra = '<li>Xuất xứ bài thuốc: ' + A.esc(obj.src) + '.</li>';
+    } else {
+      keys = ['byt5013', 'gtll', 'gtnk', 'whoist'];
+      var t = obj && obj.top, fid = null;
+      if (t && A.IDX && typeof DISEASES !== 'undefined') {
+        DISEASES.forEach(function (d) { if (d.vn === t.disease) d.forms.forEach(function (f) { if (f.name === t.form && f.fid) fid = f.fid; }); });
+      }
+      var fm = fid && A.IDX.formula[fid];
+      if (fm && fm.src) { extra = '<li>Bài thuốc ' + A.esc(fm.vn) + ': ' + A.esc(fm.src) + '.</li>'; keys = keys.concat(classicKeys(fm.src)); }
+    }
+    var seen = {}; keys = keys.filter(function (k) { if (seen[k]) return false; seen[k] = 1; return true; });
+    return '<section class="card cites nolink"><span class="eyebrow">Nguồn tham khảo</span>' +
+      '<p class="small muted" style="margin:4px 0 6px">' + (kind === 'dx'
+        ? 'Các thể bệnh, pháp điều trị và bài thuốc dùng để đối chiếu được biên soạn từ các tài liệu dưới đây. Kết quả để học tập, tham khảo; thầy thuốc điều trị là người quyết định.'
+        : 'Nội dung trang này được biên soạn và đối chiếu từ các tài liệu dưới đây.') + '</p>' +
+      '<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">' + extra + keys.map(citeLi).join('') + '</ul>' +
+      '<div class="btns" style="margin-top:8px"><button class="btn small ghost" data-go="sources">Xem toàn bộ nguồn tham khảo</button></div></section>';
+  };
+  A.screen('sources', function () {
+    var html = '<div class="banner gray nolink">' + A.icon('info') + '<div>Nội dung của Từ điển YHCT được biên soạn và đối chiếu từ các tài liệu chính thức và giáo trình dưới đây. Mỗi trang bệnh chứng, bài thuốc, vị thuốc, huyệt và kết quả biện chứng đều ghi nguồn liên quan. Bằng chứng nghiên cứu (PubMed) được ghi riêng ở từng vị thuốc, huyệt, bài thuốc có dữ liệu. Nội dung để học tập, tham khảo, không thay thế khám và điều trị của thầy thuốc.</div></div>';
+    html += CITE_GROUPS.map(function (g) {
+      return '<section class="card nolink"><span class="eyebrow">' + A.esc(g[0]) + '</span><ul class="small" style="margin:6px 0 0;padding-left:18px;display:grid;gap:6px">' + g[1].map(citeLi).join('') + '</ul></section>';
+    }).join('');
+    return { title: 'Nguồn tham khảo', sub: 'Tài liệu dùng để biên soạn nội dung', html: html };
+  });
   A.actions.qcopy = function (t) { var q = IDX.quote[t.getAttribute('data-id')]; if (q) A.copy(A.quoteText(q)); };
   A.actions.qopen = function (t) { A.openQuote(t.getAttribute('data-id')); };
   A.showOnModel = function (req) { A.pendingModel = req; A.tab('kinhlac'); if (A.Model && A.Model.apply) A.Model.apply(); };
@@ -7932,6 +8002,7 @@ var App = (function () {
     if (uses.length) html += '<section class="section"><header><h2>Dùng trong bệnh chứng</h2></header><div class="list">' + uses.map(function (u) { return '<button class="row" data-go="disease:' + u.d.id + '"><span class="grow"><span class="t">' + esc(u.d.vn) + '</span><span class="d">Thể ' + esc(u.f.name) + '</span></span>' + icon('chev', 'chev') + '</button>'; }).join('') + '</div></section>';
     if (siblings.length > 1) html += '<section class="section"><header><h2>' + (m ? 'Huyệt khác trên kinh ' + esc(m.organ === '—' ? m.vn : m.organ) : 'Huyệt ngoài kinh khác') + '</h2></header><div class="chips">' + siblings.filter(function (x) { return x.c !== p.c; }).map(function (x) { return '<button class="chip" data-go="point:' + x.c + '"><span class="dot" style="background:' + col + '"></span>' + esc(x.vn) + '</button>'; }).join('') + '</div></section>';
     html += quoteRows(QUOTES.filter(function (q) { return (q.p || []).indexOf(p.c) >= 0; }), 'Kinh điển nhắc đến huyệt');
+    html += A.citeBox('point', p);
     html += (A.Assist ? A.Assist.feedbackHtml('Huyệt', p.vn + ' (' + A.pcode(p) + ')') : '');
     return { title: p.vn, sub: 'Huyệt ' + A.pcode(p), html: html, actions: markAction(key) };
   });
@@ -7961,6 +8032,7 @@ var App = (function () {
     if (bk.length) html += '<section class="qsec"><header><h2 style="font-family:var(--f-display);font-size:var(--fs-m)">Thần Nông Bản Thảo Kinh viết</h2></header>' + bk.map(function (q) { return A.quoteCard(q, { noLinks: true }); }).join('') + '</section>';
     html += quoteRows(hq.filter(function (q) { return bk.indexOf(q) < 0; }), 'Trong điều văn kinh điển');
     if (A.herbAuthHtml) html += A.herbAuthHtml(h);
+    html += A.citeBox('herb', h);
     html += (A.Assist ? A.Assist.feedbackHtml('Vị thuốc', A.herbName(h)) : '');
     return { title: A.herbName(h), sub: 'Vị thuốc · ' + h.g, html: html, actions: markAction(key) };
   });
@@ -7991,6 +8063,7 @@ var App = (function () {
     var org = fq.filter(function (q) { return q.o === f.id; });
     if (org.length) html += '<section class="qsec"><header><h2 style="font-family:var(--f-display);font-size:var(--fs-m)">Xuất xứ kinh điển</h2></header>' + org.map(function (q) { return A.quoteCard(q, { noLinks: true }); }).join('') + '</section>';
     html += quoteRows(fq.filter(function (q) { return q.o !== f.id; }), 'Kinh điển liên quan');
+    html += A.citeBox('formula', f);
     html += (A.Assist ? A.Assist.feedbackHtml('Bài thuốc', f.vn) : '');
     return { title: f.vn, sub: 'Phương tễ', html: html, actions: markAction(key) };
   });
@@ -8012,6 +8085,7 @@ var App = (function () {
     var dtext = d.vn + ' ' + d.alt + ' ' + d.forms.map(function (f) { return f.name + ' ' + f.sx + ' ' + f.phap; }).join(' ');
     var dm = A.matchQuotes(dtext, { f: d.forms.map(function (f) { return f.fid; }).filter(Boolean) }, 6);
     if (dm.length) html += '<section class="section"><header><h2>Kinh điển liên quan</h2><span class="muted small">gợi ý tự động</span></header><div class="list">' + dm.map(function (r) { return A.rowFor('quote:' + r.q.id); }).join('') + '</div></section>';
+    html += A.citeBox('disease', d);
     html += (A.Assist ? A.Assist.feedbackHtml('Bệnh chứng', d.vn) : '');
     return { title: d.vn, sub: 'Bệnh chứng · ' + d.forms.length + ' thể', html: html, actions: markAction(key), mount: function (v) { return A.paintTongues(v); } };
   });
@@ -11071,7 +11145,7 @@ var App = (function () {
   }
   function renderAnalysis(R) {
     var d = R.data || {}, bc = d.bat_cuong || {}, cd = d.chan_doan || {}, bt = d.bai_thuoc, ph = d.phuong_huyet;
-    var html = R.engine === 'local' ? localHead(R) : '';
+    var html = (R.engine === 'local' ? localHead(R) : '') + A.citeBox('dx', R);
     if (R.demo) html += '<div class="banner amber">' + icon('info') + '<div><b>Kết quả minh họa</b> — soạn sẵn cho bệnh án mẫu, không phải do AI tạo. Mở ứng dụng bằng tài khoản đã đăng nhập để phân tích bệnh án của bạn.</div></div>';
     html += '<div class="verdict ok"><span class="stamp">診</span><span class="eyebrow" style="color:inherit">Chẩn đoán YHCT</span><div class="v">' + esc(cd.benh_danh || '—') + '</div><p><b>Thể:</b> ' + esc(cd.the_benh || '—') + '</p>' + (cd.yhhd_tuong_ung ? '<p class="small muted">Tương ứng YHHĐ: ' + esc(cd.yhhd_tuong_ung) + '</p>' : '') +
       '<div class="chips">' + (d.tang_phu || []).map(function (t) { return '<span class="pill jade">' + esc(t) + '</span>'; }).join('') + (d.do_tin_cay ? '<span class="pill ' + (/cao/i.test(d.do_tin_cay) ? 'jade' : /thấp/i.test(d.do_tin_cay) ? 'cin' : 'amber') + '">Tin cậy: ' + esc(d.do_tin_cay) + '</span>' : '') + '</div></div>';
@@ -11111,7 +11185,7 @@ var App = (function () {
   function tagCls(v) { v = A.norm(v || ''); return v.indexOf('giu') === 0 ? 'tag-keep' : v.indexOf('bo') === 0 ? 'tag-drop' : 'tag-adj'; }
   function renderReview(R) {
     var d = R.data || {}, dg = d.danh_gia_chan_doan || {}, bt = d.bai_thuoc, ph = d.phuong_huyet, adj = d.phuong_an_dieu_chinh || {};
-    var html = R.engine === 'local' ? localHead(R) : '';
+    var html = (R.engine === 'local' ? localHead(R) : '') + A.citeBox('dx', R);
     if (R.demo) html += '<div class="banner amber">' + icon('info') + '<div><b>Kết quả minh họa</b> — soạn sẵn cho bệnh án mẫu số 2, không phải do AI tạo. Mở ứng dụng bằng tài khoản đã đăng nhập để thẩm định phương án của bạn.</div></div>';
     var vc = verdictClass(d.ket_luan);
     html += '<div class="verdict ' + vc + '"><span class="stamp">' + (vc === 'ok' ? '準' : vc === 'bad' ? '改' : '調') + '</span><span class="eyebrow" style="color:inherit">Kết luận thẩm định</span><div class="v">' + esc(d.ket_luan || '—') + '</div>' + txt(d.tom_tat_danh_gia) + (d.do_tin_cay ? '<div class="chips"><span class="pill gray">Tin cậy: ' + esc(d.do_tin_cay) + '</span></div>' : '') + '</div>';
