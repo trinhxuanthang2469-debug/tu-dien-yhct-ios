@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.widget.ImageView;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -41,6 +42,12 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
     @Override
     protected boolean shouldLaunchImmediately() {
         if (!mayShowAd()) { opened = true; return true; }
+        // Trong lúc chờ: biểu tượng app, giống màn chào của trang nên không bị nháy
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.splash);
+        logo.setScaleType(ImageView.ScaleType.CENTER);
+        logo.setBackgroundColor(getColor(R.color.surface));
+        setContentView(logo);
         handler.postDelayed(giveUp, WAIT_MS);
         handler.post(this::startAds);
         return false;
