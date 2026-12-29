@@ -16,9 +16,6 @@ import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.RequestConfiguration;
 import com.google.android.gms.ads.appopen.AppOpenAd;
-import com.google.android.ump.ConsentInformation;
-import com.google.android.ump.ConsentRequestParameters;
-import com.google.android.ump.UserMessagingPlatform;
 
 /**
  * Mở trang tudienyhct.io.vn toàn màn hình. Nội dung, dữ liệu trên máy và đăng nhập giữ nguyên như bản cũ.
@@ -37,7 +34,7 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable giveUp = () -> openApp("het gio cho");
     private boolean opened = false;    // đã mở trang
-    private boolean showing = false;   // quảng cáo hoặc bảng xin đồng ý đang hiện
+    private boolean showing = false;   // quảng cáo đang hiện
     private boolean resumed = false;
 
     /** Lớp cha gọi hàm này trong onCreate: trả về false thì chưa mở trang, chờ gọi launchTwa(). */
@@ -69,23 +66,10 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
         return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
+    // App chỉ phát hành tại Việt Nam nên không cần bảng xin đồng ý kiểu châu Âu (UMP).
+    // Nếu sau này phát hành ở châu Âu/Anh thì phải thêm lại trước khi xin quảng cáo.
     private void startAds() {
         if (opened || isFinishing()) return;
-        ConsentInformation info = UserMessagingPlatform.getConsentInformation(this);
-        info.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(), () -> {
-            if (opened || isFinishing()) return;
-            if (info.getConsentStatus() == ConsentInformation.ConsentStatus.REQUIRED) {
-                // Chỉ ở nơi luật yêu cầu (ví dụ châu Âu): hỏi đồng ý, rồi vào app
-                showing = true;
-                handler.removeCallbacks(giveUp);
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, e -> { showing = false; openApp("xong bang dong y"); });
-            } else load(info);
-        }, e -> { Log.w(TAG, "consent: " + e.getMessage()); load(info); });
-    }
-
-    private void load(ConsentInformation info) {
-        if (opened || isFinishing()) return;
-        if (!info.canRequestAds()) { openApp("chua duoc phep xin quang cao"); return; }
         MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
                 .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
         Context app = getApplicationContext();
