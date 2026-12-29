@@ -8,5 +8,5 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk 
 APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
 xcrun simctl install "$U" "$APP"
 xcrun simctl launch --stdout="$PWD/shots/out.txt" --stderr="$PWD/shots/err.txt" "$U" vn.tudienyhct.app
-for i in $(seq 1 11); do sleep 8; xcrun simctl io "$U" screenshot "shots/$(printf %02d $i).png"; done
+for i in $(seq 1 13); do sleep 8; xcrun simctl io "$U" screenshot "shots/$(printf %02d $i).png"; done
 grep -iE "banner|admob|fatal|error" shots/err.txt | head -30 || true
