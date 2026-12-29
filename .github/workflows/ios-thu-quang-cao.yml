@@ -10,7 +10,7 @@ on:
 jobs:
   thu:
     runs-on: macos-15
-    permissions: { contents: read }
+    permissions: { contents: write }
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -34,3 +34,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: anh-thu-ios, path: shots/, retention-days: 14 }
+      - name: Lưu ảnh chạy thử vào nhánh chay-thu-ios
+        if: always()
+        run: |
+          [ -d shots ] && [ -n "$(ls shots)" ] || exit 0
+          cd shots
+          git init -q -b chay-thu-ios
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Ảnh chạy thử lần ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" chay-thu-ios
