@@ -9,7 +9,7 @@ on:
 
 jobs:
   thu:
-    strategy: { fail-fast: false, matrix: { may: [macos-26, macos-15-intel] } }
+    strategy: { fail-fast: false, matrix: { may: [macos-15-intel, macos-15] } }
     runs-on: ${{ matrix.may }}
     permissions: { contents: write }
     timeout-minutes: 45
@@ -27,7 +27,7 @@ jobs:
           cat www/ads-config.js
           python3 - <<'P'
           p='www/index.html'; s=open(p,encoding='utf-8').read()
-          js="<script>setTimeout(function(){var b=[].filter.call(document.querySelectorAll('button'),function(b){return /Tôi đã hiểu/.test(b.innerText)})[0];if(b)b.click();var q=[['tracuu',null],['tracuu','herb:camthao'],['kinhlac',null],['hoctap',null],['tracuu','compat']],i=0;(function n(){if(i>=q.length)return;var x=q[i++];App.tab(x[0]);if(x[1])App.go(x[1]);setTimeout(n,15000)})()},4000)</script>"
+          js="<script>setTimeout(function(){var b=[].filter.call(document.querySelectorAll('button'),function(b){return /Tôi đã hiểu/.test(b.innerText)})[0];if(b)b.click();var q=[['tracuu',null],['tracuu','herb:camthao'],['hoctap',null],['kinhlac',null],['tracuu','point:LI4']],i=0;(function n(){if(i>=q.length)return;var x=q[i++];App.tab(x[0]);if(x[1])App.go(x[1]);setTimeout(n,24000)})()},4000)</script>"
           i=s.rindex('</body>'); open(p,'w',encoding='utf-8').write(s[:i]+js+s[i:])
           P
       - run: npx cap sync ios

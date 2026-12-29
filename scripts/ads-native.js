@@ -63,7 +63,9 @@
     else if (w && !made) {
       if (Date.now() < retryAt) return;
       made = true; visible = true; lastBottom = bottom;
-      job = P.showBanner({ adId: C.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: bottom, npa: true, isTesting: !!C.test });
+      job = P.getAdaptiveBannerSize({}).then(function (z) { if (z && z.height > 0) height = Math.ceil(z.height); }, function () { height = 60; }).then(function () {
+        return P.showBanner({ adId: C.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: bottom, npa: true, isTesting: !!C.test });
+      });
     }
     else if (w && !visible) { visible = true; job = P.resumeBanner(); }
     else if (!w && made && visible) { visible = false; paint(); job = P.hideBanner(); }
@@ -81,7 +83,12 @@
     if (s && s.height > 0) height = Math.ceil(s.height);
     paint();
   });
-  P.addListener('bannerAdLoaded', function () { if (!want()) soon(); else paint(); });
+  // iOS báo SizeChanged trước khi biểu ngữ được dàn trang (chiều cao 0), nên tự đo lại sau khi tải xong.
+  function measure() {
+    return P.getBannerSize().then(function (s) { return s && s.height > 0 ? s : P.getAdaptiveBannerSize({}); })
+      .then(function (s) { if (s && s.height > 0) height = Math.ceil(s.height); }, function () { if (!height) height = 60; }).then(paint);
+  }
+  P.addListener('bannerAdLoaded', function () { if (!want()) soon(); else setTimeout(measure, 80); });
   P.addListener('bannerAdFailedToLoad', function () { made = false; visible = false; height = 0; retryAt = Date.now() + 60000; paint(); setTimeout(soon, 61000); });
 
   var prev = A.afterRender;
