@@ -1,0 +1,36 @@
+name: iOS – thử quảng cáo trên máy ảo
+
+# Dựng app cho iPhone giả lập với quảng cáo mẫu của Google rồi chụp màn hình. Không gửi gì lên App Store Connect.
+on:
+  workflow_dispatch:
+  push:
+    branches: [admob]
+    paths: ['www/**', 'ios/**', 'package*.json', 'scripts/ads-native.js', 'scripts/thu-ios.sh', '.github/workflows/ios-thu-quang-cao.yml']
+
+jobs:
+  thu:
+    runs-on: macos-15
+    permissions: { contents: read }
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Bật quảng cáo mẫu và kịch bản thử
+        run: |
+          mkdir -p www/models
+          curl -fsSL -o www/models/camthao.glb https://tudienyhct.io.vn/models/camthao.glb
+          sed -i '' "s#admob: { banner: '[^']*' }#admob: { banner: 'ca-app-pub-3940256099942544/2435281174', test: true }#" www/ads-config.js
+          cat www/ads-config.js
+          python3 - <<'P'
+          p='www/index.html'; s=open(p,encoding='utf-8').read()
+          js="<script>setTimeout(function(){var b=[].filter.call(document.querySelectorAll('button'),function(b){return /Tôi đã hiểu/.test(b.innerText)})[0];if(b)b.click();var q=[['tracuu',null],['tracuu','herb:camthao'],['kinhlac',null],['hoctap',null],['tracuu','compat']],i=0;(function n(){if(i>=q.length)return;var x=q[i++];App.tab(x[0]);if(x[1])App.go(x[1]);setTimeout(n,15000)})()},4000)</script>"
+          i=s.rindex('</body>'); open(p,'w',encoding='utf-8').write(s[:i]+js+s[i:])
+          P
+      - run: npx cap sync ios
+      - run: bash scripts/thu-ios.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: anh-thu-ios, path: shots/, retention-days: 14 }

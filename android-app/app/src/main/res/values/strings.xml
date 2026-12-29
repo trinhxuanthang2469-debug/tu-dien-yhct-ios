@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Từ điển YHCT</string>
+    <string name="launch_url" translatable="false">https://tudienyhct.io.vn/</string>
+    <string name="file_provider" translatable="false">vn.tudienyhct.app.fileprovider</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-2050727374201777~7836159650</string>
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://tudienyhct.io.vn\" } }]</string>
+    <color name="surface">#F3F6F6</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="icon_bg">#FEFEFE</color>
+</resources>
