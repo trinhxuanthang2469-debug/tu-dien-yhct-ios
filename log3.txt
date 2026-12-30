@@ -1,0 +1,3 @@
+12-30 05:15:07.213  7050  7050 I YhctAds : da hien quang cao
+12-30 05:15:22.819  7050  7050 I YhctAds : mo trang: dong quang cao
+12-30 05:15:22.819  7050  7050 D TWALauncherActivity: Using url from Manifest: https://tudienyhct.io.vn/

@@ -1,0 +1,3 @@
+12-30 05:14:00.605  5914  5914 I YhctAds : da hien quang cao
+12-30 05:14:14.968  5914  5914 I YhctAds : mo trang: dong quang cao
+12-30 05:14:14.969  5914  5914 D TWALauncherActivity: Using url from Manifest: https://tudienyhct.io.vn/
