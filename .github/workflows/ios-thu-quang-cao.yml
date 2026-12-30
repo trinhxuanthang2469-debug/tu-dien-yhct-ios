@@ -1,0 +1,46 @@
+name: iOS – thử quảng cáo trên máy ảo
+
+# Dựng app cho iPhone giả lập với quảng cáo mẫu của Google rồi chụp màn hình. Không gửi gì lên App Store Connect.
+on:
+  workflow_dispatch:
+  push:
+    branches: [admob]
+    paths: ['www/**', 'ios/**', 'package*.json', 'scripts/ads-native.js', 'scripts/thu-ios.sh', '.github/workflows/ios-thu-quang-cao.yml']
+
+jobs:
+  thu:
+    strategy: { fail-fast: false, matrix: { may: [macos-15-intel] } }
+    runs-on: ${{ matrix.may }}
+    permissions: { contents: write }
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Bật quảng cáo mẫu và kịch bản thử
+        run: |
+          mkdir -p www/models
+          curl -fsSL -o www/models/camthao.glb https://tudienyhct.io.vn/models/camthao.glb
+          sed -i '' "s#admob: { banner: '[^']*' }#admob: { banner: 'ca-app-pub-3940256099942544/2435281174', test: true }#" www/ads-config.js
+          cat www/ads-config.js
+          python3 - <<'P'
+          p='www/index.html'; s=open(p,encoding='utf-8').read()
+          js="<script>setTimeout(function(){var b=[].filter.call(document.querySelectorAll('button'),function(b){return /Tôi đã hiểu/.test(b.innerText)})[0];if(b)b.click();var q=[['tracuu',null],['tracuu','herb:camthao'],['hoctap',null],['kinhlac',null],['tracuu','point:LI4']],i=0;(function n(){if(i>=q.length)return;var x=q[i++];App.tab(x[0]);if(x[1])App.go(x[1]);setTimeout(n,24000)})()},4000)</script>"
+          i=s.rindex('</body>'); open(p,'w',encoding='utf-8').write(s[:i]+js+s[i:])
+          P
+      - run: npx cap sync ios
+      - run: bash scripts/thu-ios.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'anh-thu-ios-${{ matrix.may }}', path: shots/, retention-days: 14 }
+      - name: Lưu ảnh chạy thử vào nhánh chay-thu-ios-${{ matrix.may }}
+        if: always()
+        run: |
+          [ -d shots ] && [ -n "$(ls shots)" ] || exit 0
+          cd shots
+          git init -q -b chay-thu-ios-${{ matrix.may }}
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Ảnh chạy thử lần ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" chay-thu-ios-${{ matrix.may }}

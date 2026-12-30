@@ -1,3 +1,5 @@
 node_modules/
 www/models/
 .DS_Store
+android-app/.gradle/
+android-app/**/build/

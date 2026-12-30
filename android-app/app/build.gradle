@@ -1,0 +1,34 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = 'vn.tudienyhct.app'
+    compileSdk = 36
+    defaultConfig {
+        applicationId 'vn.tudienyhct.app'
+        minSdk = 24
+        targetSdk = 36
+        // Bản đang trên Google Play có mã 1; mã mới phải lớn hơn.
+        versionCode ((System.getenv('VERSION_CODE') ?: '2').toInteger())
+        versionName '1.1.0'
+        resValue 'string', 'admob_app_open_unit', 'ca-app-pub-2050727374201777/2931105309'
+    }
+    buildTypes {
+        debug {
+            // Đơn vị quảng cáo mẫu của Google: chỉ dùng khi thử
+            resValue 'string', 'admob_app_open_unit', 'ca-app-pub-3940256099942544/9257395921'
+        }
+        release {
+            // Tệp .aab được ký trong .github/workflows/android.yml bằng khóa tải lên của Google Play.
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { buildConfig = true; resValues = true }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+    implementation 'com.google.android.gms:play-services-ads:25.4.+'
+}

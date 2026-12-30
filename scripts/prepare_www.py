@@ -3,7 +3,7 @@
 
 - Chép mọi tệp trừ models/ (mô hình 3D tải trong CI từ tudienyhct.io.vn, xem models.txt),
   admin.html, ads.txt, sw.js.
-- Tắt quảng cáo (AdSense không được dùng trong WebView của app).
+- Tắt AdSense (không được dùng trong WebView của app), thay bằng biểu ngữ AdMob.
 - Đánh dấu window.YHCT_NATIVE = 'ios' để pwa.js không mời cài app / đăng ký service worker.
 - Gửi ảnh lưỡi: bản iOS chưa hỗ trợ, báo người dùng dùng trang web.
 
@@ -14,7 +14,7 @@ import os, shutil, sys
 SRC = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '../vibe/public')
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DST = os.path.join(HERE, 'www')
-SKIP = {'models', 'admin.html', 'ads.txt', 'sw.js'}
+SKIP = {'models', 'admin.html', 'ads.txt', 'app-ads.txt', 'sw.js'}
 
 
 def patch(path, pairs):
@@ -53,9 +53,13 @@ patch(os.path.join(DST, 'index.html'), [
      "S.err = window.YHCT_NATIVE ? 'Bản iPhone chưa gửi được ảnh lưỡi. Bạn có thể đóng góp ảnh trên trang web tudienyhct.io.vn.' : 'Chưa gửi được ảnh. Hãy kiểm tra kết nối mạng rồi thử lại.';"),
 ])
 
-# 2) Tắt quảng cáo
+# 2) Tắt AdSense, bật biểu ngữ AdMob (scripts/ads-native.js)
 open(os.path.join(DST, 'ads-config.js'), 'w', encoding='utf-8').write(
-    "// Bản iOS: không hiện quảng cáo.\nwindow.YHCT_ADS = { client: '', slot: '', autoAds: false, rewardedTest: false };\n")
+    "// Bản iOS: AdSense tắt (không được dùng trong WebView của app); quảng cáo là biểu ngữ AdMob, xem ads-native.js.\n"
+    "window.YHCT_ADS = { client: '', slot: '', autoAds: false, rewardedTest: false, admob: { banner: 'ca-app-pub-2050727374201777/9887607922' } };\n")
+shutil.copy2(os.path.join(HERE, 'scripts', 'ads-native.js'), os.path.join(DST, 'ads-native.js'))
+patch(os.path.join(DST, 'index.html'), [
+    ('<script src="ads.js"></script>', '<script src="ads.js"></script><script src="ads-native.js"></script>')])
 
 # 3) pwa.js: không đăng ký service worker, không mời cài app
 patch(os.path.join(DST, 'pwa.js'), [
