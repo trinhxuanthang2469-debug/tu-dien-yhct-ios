@@ -4,8 +4,8 @@ on:
     branches: [thu-ky]
 jobs:
   ky:
-    strategy: { fail-fast: false, matrix: { cach: [adhoc, kylai] } }
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { cach: [adhoc, kylai], may: [macos-26, macos-15-intel] } }
+    runs-on: ${{ matrix.may }}
     timeout-minutes: 40
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
