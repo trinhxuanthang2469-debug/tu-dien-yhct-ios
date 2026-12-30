@@ -23,10 +23,8 @@ jobs:
           chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
       - name: Thu nhỏ và ký .aab
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # Một giá trị duy nhất (tạo bằng tep "Lay khoa ky Android.bat"): base64 của JSON {store, storePassword, alias, keyPassword}
+          SIGNING: ${{ secrets.ANDROID_SIGNING }}
         run: |
           mkdir -p out && cp android-app/app/build/outputs/apk/debug/*.apk out/
           A="out/tu-dien-yhct-$((10 + GITHUB_RUN_NUMBER)).aab"
@@ -35,9 +33,14 @@ jobs:
           # Bỏ bản đồ mã rút gọn (chỉ dùng để đọc báo lỗi, giữ riêng trong artifact) cho tệp nhẹ, dễ tải lên
           cp android-app/app/build/outputs/mapping/release/mapping.txt out/ || true
           zip -qd "$A" 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*' 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/*' || true
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            K="$RUNNER_TEMP/upload.keystore"; echo "$KEYSTORE_BASE64" | base64 -d > "$K"
-            jarsigner -keystore "$K" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -sigalg SHA256withRSA -digestalg SHA-256 "$A" "$KEY_ALIAS" >/dev/null
+          if [ -n "$SIGNING" ]; then
+            K="$RUNNER_TEMP/upload.keystore"; J="$RUNNER_TEMP/ky.json"
+            printf '%s' "$SIGNING" | tr -d '[:space:]' | base64 -d > "$J"
+            for f in storePassword keyPassword alias; do echo "::add-mask::$(jq -r .$f "$J")"; done
+            jq -r .store "$J" | base64 -d > "$K"
+            export KEYSTORE_PASSWORD="$(jq -r .storePassword "$J")" KEY_PASSWORD="$(jq -r .keyPassword "$J")"
+            jarsigner -keystore "$K" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -sigalg SHA256withRSA -digestalg SHA-256 "$A" "$(jq -r .alias "$J")" >/dev/null
+            rm -f "$J"
             keytool -printcert -jarfile "$A" | grep "SHA256:" | tee out/van-tay.txt
             grep -q "CF:E3:D3:A9:3B:71:99:19:B6:73:F7:74:0A:11:C9:56:BD:2A:5A:5A:41:7D:84:DE:D6:D2:0D:B0:F6:A1:80:03" out/van-tay.txt || { echo "::error::Sai khóa ký: không phải khóa tải lên của Từ Điển YHCT trên Google Play"; exit 1; }
             rm -f "$K"; echo "DA_KY=1" >> "$GITHUB_ENV"
