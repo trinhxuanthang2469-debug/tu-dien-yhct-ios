@@ -1,0 +1,64 @@
+name: iOS – thử ký gói (tạm)
+on:
+  push:
+    branches: [thu-ky]
+jobs:
+  ky:
+    strategy: { fail-fast: false, matrix: { cach: [adhoc, kylai] } }
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && mkdir -p www/models && npx cap sync ios
+      - name: Khóa App Store Connect API
+        run: |
+          mkdir -p ~/private_keys
+          printf '%s' "${{ secrets.ASC_KEY_P8 }}" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          chmod 600 ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Archive
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.cach }}" = adhoc ]; then S=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- "CODE_SIGN_IDENTITY[sdk=iphoneos*]=-" AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER=); else S=(CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=); fi
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" "${S[@]}" CURRENT_PROJECT_VERSION=$((100 + 90 + ${{ github.run_number }})) archive | tail -30
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          for f in "$APP"/Frameworks/*; do echo "== truoc $f"; codesign -dvv "$f" 2>&1 | grep -E "Authority|Team|Signature|not signed" || true; done
+          if [ "${{ matrix.cach }}" = kylai ]; then
+            for f in "$APP"/Frameworks/*; do codesign --remove-signature "$f" || true; codesign -f -s - "$f"; done
+            codesign -f -s - "$APP"
+          fi
+      - name: Xuất tệp .ipa
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>destination</key><string>export</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          ls -la "$RUNNER_TEMP/export"
+
+      - name: Kiểm tra chữ ký
+        run: |
+          cd "$RUNNER_TEMP" && rm -rf x && mkdir x && unzip -q export/*.ipa -d x
+          for f in x/Payload/App.app x/Payload/App.app/Frameworks/*; do echo "== $f"; codesign -dvv "$f" 2>&1 | grep -E "Authority|Team|Signature|not signed"; codesign --verify --strict --verbose=1 "$f" 2>&1 || true; done
+          xcrun altool --validate-app --type ios -f export/*.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | grep -oE "VERIFY[^,]*|No errors[^,]*|Validation failed.{0,260}|properly signed" | sort | uniq -c
+      - if: always()
+        run: rm -rf ~/private_keys
