@@ -12,30 +12,46 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: write }
     timeout-minutes: 45
-    env:
-      VERSION_CODE: ${{ github.run_number }}
-      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - name: Số bản dựng và khóa ký
+      - name: Dựng .apk thử và .aab
+        working-directory: android-app
+        run: |
+          export VERSION_CODE=$((10 + GITHUB_RUN_NUMBER))
+          chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
+      - name: Thu nhỏ và ký .aab
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "VERSION_CODE=$((10 + VERSION_CODE))" >> "$GITHUB_ENV"
+          mkdir -p out && cp android-app/app/build/outputs/apk/debug/*.apk out/
+          A="out/tu-dien-yhct-$((10 + GITHUB_RUN_NUMBER)).aab"
+          cp android-app/app/build/outputs/bundle/release/app-release.aab "$A"
+          unzip -v "$A" | sort -k3 -n -r | head -12
+          # Bỏ bản đồ mã rút gọn (chỉ dùng để đọc báo lỗi, giữ riêng trong artifact) cho tệp nhẹ, dễ tải lên
+          cp android-app/app/build/outputs/mapping/release/mapping.txt out/ || true
+          zip -qd "$A" 'BUNDLE-METADATA/com.android.tools.build.obfuscation/*' 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/*' || true
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
-            echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+            K="$RUNNER_TEMP/upload.keystore"; echo "$KEYSTORE_BASE64" | base64 -d > "$K"
+            jarsigner -keystore "$K" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -sigalg SHA256withRSA -digestalg SHA-256 "$A" "$KEY_ALIAS" >/dev/null
+            keytool -printcert -jarfile "$A" | grep "SHA256:" | tee out/van-tay.txt
+            grep -q "CF:E3:D3:A9:3B:71:99:19:B6:73:F7:74:0A:11:C9:56:BD:2A:5A:5A:41:7D:84:DE:D6:D2:0D:B0:F6:A1:80:03" out/van-tay.txt || { echo "::error::Sai khóa ký: không phải khóa tải lên của Từ Điển YHCT trên Google Play"; exit 1; }
+            rm -f "$K"; echo "DA_KY=1" >> "$GITHUB_ENV"
           else
             echo "::warning::Chưa có khóa ký, tệp .aab lần này chưa đưa lên Google Play được."
           fi
-      - name: Dựng .apk thử và .aab
-        working-directory: android-app
-        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
-      - run: mkdir -p out && cp android-app/app/build/outputs/bundle/release/*.aab android-app/app/build/outputs/apk/debug/*.apk out/ && ls -la out
+          ls -la out
+      - name: Lưu .aab đã ký vào nhánh aab-google-play
+        if: env.DA_KY == '1'
+        run: |
+          mkdir -p /tmp/aab && cp out/*.aab /tmp/aab/ && cd /tmp/aab
+          git init -q -b aab-google-play && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Bản Android $((10 + GITHUB_RUN_NUMBER))"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" aab-google-play
       - uses: actions/upload-artifact@v4
         with: { name: 'tu-dien-yhct-android-${{ github.run_number }}', path: out/, retention-days: 14 }
       - name: Bật KVM cho máy ảo

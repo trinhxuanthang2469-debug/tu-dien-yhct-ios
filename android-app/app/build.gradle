@@ -12,24 +12,13 @@ android {
         versionName '1.1.0'
         resValue 'string', 'admob_app_open_unit', 'ca-app-pub-2050727374201777/2931105309'
     }
-    // Khóa ký lấy từ GitHub Secrets, không nằm trong mã nguồn. Phải là khóa tải lên của bản đang có trên Google Play.
-    signingConfigs {
-        release {
-            if (System.getenv('KEYSTORE_FILE')) {
-                storeFile file(System.getenv('KEYSTORE_FILE'))
-                storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias System.getenv('KEY_ALIAS')
-                keyPassword System.getenv('KEY_PASSWORD')
-            }
-        }
-    }
     buildTypes {
         debug {
             // Đơn vị quảng cáo mẫu của Google: chỉ dùng khi thử
             resValue 'string', 'admob_app_open_unit', 'ca-app-pub-3940256099942544/9257395921'
         }
         release {
-            if (System.getenv('KEYSTORE_FILE')) { signingConfig signingConfigs.release }
+            // Tệp .aab được ký trong .github/workflows/android.yml bằng khóa tải lên của Google Play.
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')

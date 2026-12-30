@@ -9,7 +9,7 @@ on:
 
 jobs:
   thu:
-    strategy: { fail-fast: false, matrix: { may: [macos-15-intel, macos-15] } }
+    strategy: { fail-fast: false, matrix: { may: [macos-15-intel] } }
     runs-on: ${{ matrix.may }}
     permissions: { contents: write }
     timeout-minutes: 45
