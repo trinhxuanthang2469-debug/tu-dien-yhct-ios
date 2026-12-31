@@ -1,0 +1,10 @@
+2026-12-31 11:11:45.978 App[25092:70929] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/84580152-07FE-46A4-9F6A-F9B165C1FE69/data/Containers/Data/Application/18E674C2-7214-4D04-820F-906BB8164F22/Library/Cookies/vn.tudienyhct.app.binarycookies
+2026-12-31 11:12:19.178 App[25092:70929] bannerViewDidReceiveAd
+2026-12-31 11:13:32.848 App[25092:70929] bannerViewDidReceiveAd
+2026-12-31 11:13:37.867 App[25092:70929] AdMob: find subView for hideBanner
+2026-12-31 11:14:12.981 App[25092:70929] AdMob: find subView for resumeBanner
+2026-12-31 11:16:18.935 App[25092:70929] bannerView:didFailToReceiveAdWithError: Request Error: No ad to show.
+2026-12-31 11:16:18.939 App[25092:70929] AdMob: find subView
+2026-12-31 11:18:24.431 App[25092:70929] bannerView:didFailToReceiveAdWithError: Request Error: No ad to show.
+2026-12-31 11:20:29.743 App[25092:70929] bannerView:didFailToReceiveAdWithError: Request Error: No ad to show.
+2026-12-31 11:22:17.422 App[25092:70929] bannerViewDidReceiveAd
