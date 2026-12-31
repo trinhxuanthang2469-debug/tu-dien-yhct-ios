@@ -1,6 +1,8 @@
 <!doctype html><html lang="vi"><head>
 <script>window.YHCT_NATIVE = 'ios';</script><meta charset="utf-8">
-<title>Từ điển YHCT</title>
+<title>Từ Điển YHCT: huyệt vị 3D, vị thuốc, bài thuốc Đông y</title>
+<link rel="canonical" href="https://tudienyhct.io.vn/">
+<meta property="og:type" content="website"><meta property="og:title" content="Từ Điển YHCT: huyệt vị 3D, vị thuốc, bài thuốc Đông y"><meta property="og:description" content="410 huyệt trên mô hình người 3D, 817 vị thuốc, 268 bài thuốc, 107 bệnh chứng. Miễn phí, dùng được khi không có mạng."><meta property="og:url" content="https://tudienyhct.io.vn/"><meta property="og:image" content="https://tudienyhct.io.vn/icons/og-huyet.jpg">
 <meta name="description" content="Từ điển Y học cổ truyền: tra cứu huyệt, dược liệu, phương tễ; mô hình 3D kinh lạc; học tập; AI phân tích và thẩm định bệnh án.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +24,7 @@
 body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 img{max-width:100%}[hidden]{display:none!important}
 </style>
-</head><body><style>
+</head><body><noscript><p>Từ Điển YHCT cần JavaScript. Bạn vẫn xem được: <a href="/huyet">410 huyệt vị</a>, <a href="/vi-thuoc">817 vị thuốc</a>, <a href="/bai-thuoc">268 bài thuốc</a>, <a href="/benh-chung">107 bệnh chứng</a>.</p></noscript><style>
 /* Layout: phone-first app shell — sticky top bar, scrolling content column (max 820px), fixed bottom tab bar; left rail ≥ 960px */
 :root {
   /* Giao diện "Lâm sàng" (bản v59, 27/11/2026): nền xám xanh rất nhạt, thẻ trắng viền mảnh, một màu nhấn xanh mòng két; phông IBM Plex Sans */
@@ -7078,6 +7080,7 @@ var App = (function () {
     book: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5Z"/>',
     back: '<path d="m15 5-7 7 7 7"/>',
     chev: '<path d="m9 6 6 6-6 6"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
     chart: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-9"/>',
     star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/>',
@@ -7111,7 +7114,6 @@ var App = (function () {
   ];
   // Khi chạy trong app iOS/Android (Capacitor) chưa có máy chủ AI riêng: ẩn tab Bệnh án AI
   A.NATIVE = !!window.YHCT_NATIVE || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  /* iOS: giữ tab Khám */
   A.TABS = TABS;
   var nav = { tab: 'tracuu', stacks: {}, scroll: {} };
   TABS.forEach(function (t) { nav.stacks[t.k] = [JSON.parse(JSON.stringify(t.root))]; });
@@ -7960,7 +7962,7 @@ var App = (function () {
     });
     return html + '</section>';
   }
-  function markAction(key) { return [{ icon: 'star', act: 'mark', data: 'data-key="' + esc(key) + '"', label: A.isMarked(key) ? 'Bỏ đánh dấu' : 'Đánh dấu', on: A.isMarked(key) }]; }
+  function markAction(key) { return (A.shareItem && /^(point|herb|formula|disease):/.test(key) ? [{ icon: 'share', act: 'shareitem', data: 'data-key="' + esc(key) + '"', label: 'Chia sẻ' }] : []).concat([{ icon: 'star', act: 'mark', data: 'data-key="' + esc(key) + '"', label: A.isMarked(key) ? 'Bỏ đánh dấu' : 'Đánh dấu', on: A.isMarked(key) }]); }
 
   // ---------- Kho trích dẫn kinh điển ----------
   var QTOPICS = ['Mất ngủ', 'Đau lưng', 'Đau đầu', 'Chóng mặt', 'Ho', 'Đau dạ dày', 'Tiêu chảy', 'Phù', 'Kinh nguyệt', 'Vô sinh', 'Tình chí', 'Đau khớp', 'Sốt', 'Tê bì', 'Châm cứu', 'Mạch', 'Phòng bệnh', 'Y đức'];
@@ -9812,7 +9814,7 @@ var App = (function () {
       var ok = c.steps.filter(function (s, i) { return cur.ans[i] === s.a; }).length;
       var best = store.get('case:' + c.id, null); if (best == null || ok > best) store.set('case:' + c.id, ok);
       var lastStep = c.steps[c.steps.length - 1], codes = A.parsePoints(lastStep.opts[lastStep.a]).map(function (p) { return p.code; });
-      html += '<div class="card" style="text-align:center;justify-items:center"><div style="font-family:var(--f-display);font-size:40px;font-weight:700" class="tnum">' + ok + '/' + c.steps.length + '</div><div class="btns" style="justify-content:center">' + (codes.length ? '<button class="btn primary" data-pts="' + codes.join(',') + '" data-title="' + esc(c.title) + '">' + icon('body') + 'Xem phương huyệt trên mô hình</button>' : '') + '<button class="btn" data-act="caseagain">Làm lại</button><button class="btn" data-act="caseai">Phân tích ca này bằng AI</button></div></div>' + (A.phuong ? A.phuong.caseHtml(c) : '');
+      html += '<div class="card" style="text-align:center;justify-items:center"><div style="font-family:var(--f-display);font-size:40px;font-weight:700" class="tnum">' + ok + '/' + c.steps.length + '</div><div class="btns" style="justify-content:center">' + (codes.length ? '<button class="btn primary" data-pts="' + codes.join(',') + '" data-title="' + esc(c.title) + '">' + icon('body') + 'Xem phương huyệt trên mô hình</button>' : '') + '<button class="btn" data-act="caseagain">Làm lại</button><button class="btn" data-act="caseai">Phân tích ca này</button></div></div>' + (A.phuong ? A.phuong.caseHtml(c) : '');
       // kinh điển làm căn cứ cho ca bệnh: theo bệnh sử + đáp án đúng (bài thuốc, huyệt)
       var answers = c.steps.map(function (s) { return s.opts[s.a] + '. ' + (s.why || ''); }).join(' ');
       var ctx = A.quoteCtx(answers, lastStep.opts[lastStep.a]);
@@ -10634,7 +10636,7 @@ var App = (function () {
     engine: A.store.get('aiEngine', '')
   };
   // 'local' = bộ máy biện chứng trên máy (miễn phí, không cần mạng); 'ai' = mô hình AI
-  function isLocal() { return S.engine === 'local' || (S.engine !== 'ai' && !S.fn); }
+  function isLocal() { return !!window.YHCT_NATIVE || S.engine === 'local' || (S.engine !== 'ai' && !S.fn); }
 
   // ---------- capability ----------
   function initCap(tries) {
@@ -10662,9 +10664,9 @@ var App = (function () {
       rate_limited: 'Đã chạm giới hạn sử dụng AI. Hãy thử lại sau ít phút.', session_expired: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại rồi thử lại.',
       refused: 'AI không thực hiện yêu cầu này. Hãy kiểm tra và điều chỉnh nội dung bệnh án.', invalid_json: 'Kết quả trả về chưa đúng định dạng. Bấm “Thử lại”.',
       image_rejected: 'Ảnh không hợp lệ (định dạng hoặc dung lượng). Hãy chọn ảnh JPG/PNG khác.', images_unavailable: 'Chế độ xem này không gửi được ảnh; hãy nhập bệnh án dạng chữ.',
-      local_nomatch: 'Chưa đủ dữ kiện để đối chiếu. Hãy ghi rõ chứng chính (lý do khám), các triệu chứng kèm theo, lưỡi và mạch.', bad_key: 'Khóa AI không hợp lệ hoặc đã bị thu hồi. Bấm “Gắn khóa AI” để kiểm tra lại.',
+      local_nomatch: 'Chưa đủ dữ kiện để đối chiếu. Hãy ghi rõ chứng chính (lý do khám), các triệu chứng kèm theo, lưỡi và mạch.', bad_key: 'AI của ứng dụng đang tạm ngưng. Hãy thử lại sau hoặc dùng Biện chứng trên máy.',
       need_code: 'Cần nhập mã truy cập AI để dùng chức năng này. Bấm “Thử lại” để nhập mã.', bad_code: 'Mã truy cập AI chưa đúng. Bấm “Thử lại” để nhập lại.',
-      app_limit: 'Máy này đã dùng hết lượt AI miễn phí (tối đa ' + (A.aiApp ? A.aiApp().perHour + ' lượt mỗi giờ, ' + A.aiApp().perDay : '30') + ' lượt mỗi ngày). Hãy thử lại sau, dùng Biện chứng trên máy, hoặc gắn khóa AI riêng trong Cài đặt AI.', app_quota: 'AI của ứng dụng đã hết hạn mức hôm nay. Hãy thử lại vào ngày mai, dùng Biện chứng trên máy, hoặc gắn khóa AI riêng.', no_ad: 'Hiện chưa có quảng cáo để xem nên chưa dùng được AI. Hãy thử lại sau ít phút, hoặc dùng Biện chứng trên máy.', ad_required: 'Hôm nay máy này đã dùng lượt AI miễn phí. Xem 1 quảng cáo để nhận thêm 1 lượt.', login_required: 'Cần đăng nhập Google để dùng AI do ứng dụng gắn sẵn.', login_unavailable: 'Không tải được đăng nhập Google. Kiểm tra mạng rồi thử lại.', ad_invalid: 'Chưa xác nhận được lượt xem quảng cáo nên chưa cộng lượt AI. Hãy thử lại.',
+      app_limit: 'Máy này đã dùng hết lượt AI miễn phí (tối đa ' + (A.aiApp ? A.aiApp().perHour + ' lượt mỗi giờ, ' + A.aiApp().perDay : '30') + ' lượt mỗi ngày). Hãy thử lại sau, hoặc dùng Biện chứng trên máy.', app_quota: 'AI của ứng dụng đã hết hạn mức hôm nay. Hãy thử lại vào ngày mai hoặc dùng Biện chứng trên máy.', no_ad: 'Hiện chưa có quảng cáo để xem nên chưa dùng được AI. Hãy thử lại sau ít phút, hoặc dùng Biện chứng trên máy.', ad_required: 'Hôm nay máy này đã dùng lượt AI miễn phí. Xem 1 quảng cáo để nhận thêm 1 lượt.', login_required: 'Cần đăng nhập Google để dùng AI do ứng dụng gắn sẵn.', login_unavailable: 'Không tải được đăng nhập Google. Kiểm tra mạng rồi thử lại.', ad_invalid: 'Chưa xác nhận được lượt xem quảng cáo nên chưa cộng lượt AI. Hãy thử lại.',
       ai_not_configured: 'Máy chủ AI chưa sẵn sàng (chưa bật AI hoặc đã hết hạn mức). Hãy báo người quản lý ứng dụng.', model_not_found: 'Máy chủ AI chưa có model phù hợp. Hãy báo người quản lý ứng dụng.', offline: 'Máy đang mất mạng. Chức năng AI cần kết nối Internet; các phần tra cứu khác vẫn dùng bình thường.',
       prompt_too_large: 'Bệnh án quá dài. Hãy rút gọn bớt phần không cần thiết.', empty_completion: 'AI không trả về nội dung. Hãy rút gọn yêu cầu và thử lại.'
     })[c] || 'Kết nối bị gián đoạn. Bấm “Thử lại”.';
@@ -10851,7 +10853,7 @@ var App = (function () {
       '\n- "do_tin_cay": chỉ ghi "Cao" khi chứng chính, lưỡi và mạch đều có trong bệnh án và cùng phù hợp một thể; thiếu lưỡi hoặc mạch thì không quá "Trung bình".';
   }
 
-  // ---------- 6. khuôn JSON cho mô hình (bản web gắn khóa riêng) ----------
+  // ---------- 6. khuôn JSON cho mô hình (bản web) ----------
   function jo(props, opt) { var req = Object.keys(props).filter(function (k) { return !opt || opt.indexOf(k) < 0; }); return { type: 'object', properties: props, required: req }; }
   function ja(x) { return { type: 'array', items: x }; }
   function jn(o) { var c = {}; Object.keys(o).forEach(function (k) { c[k] = o[k]; }); c.type = [o.type, 'null']; return c; }
@@ -11351,11 +11353,11 @@ var App = (function () {
     var html = '<div class="ai-head"><div class="seg">' + [['analyze', 'Phân tích bệnh án'], ['review', 'Thẩm định phương án'], ['chat', 'Hỏi đáp']].map(function (m) { return '<button class="' + (S.mode === m[0] ? 'on' : '') + '" data-act="aimode" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>';
     if (S.mode === 'chat') return chatScreen(html + '</div>');
     var loc = isLocal();
-    html += '<div class="seg eng" role="group" aria-label="Cách phân tích"><button class="' + (loc ? 'on' : '') + '" data-act="aieng" data-v="local">Biện chứng trên máy<small>Miễn phí · không cần mạng</small></button><button class="' + (!loc ? 'on' : '') + '" data-act="aieng" data-v="ai">Phân tích bằng AI<small>' + (S.fn ? 'Đã bật' : A.setupAI ? 'Cần gắn khóa AI' : 'Cần đăng nhập') + '</small></button></div>';
+    if (!window.YHCT_NATIVE) html += '<div class="seg eng" role="group" aria-label="Cách phân tích"><button class="' + (loc ? 'on' : '') + '" data-act="aieng" data-v="local">Biện chứng trên máy<small>Miễn phí · không cần mạng</small></button><button class="' + (!loc ? 'on' : '') + '" data-act="aieng" data-v="ai">Phân tích bằng AI<small>' + (S.fn ? 'Đã bật' : A.setupAI ? 'Đang tạm ngưng' : 'Cần đăng nhập') + '</small></button></div>';
     html += '<p class="small muted">' + (loc ? (S.mode === 'analyze' ? 'Nhập bệnh án → ứng dụng đối chiếu triệu chứng, lưỡi, mạch với dữ liệu thể bệnh, gợi ý thể bệnh, pháp, bài thuốc và phương huyệt kèm căn cứ, thể cần phân biệt và rà soát an toàn.' : 'Nhập bệnh án và phương án của bác sĩ → ứng dụng so với thể bệnh phù hợp và bài thuốc chuẩn, chỉ ra vị/huyệt thiếu, thừa, tương kỵ, liều vượt ngưỡng.')
       : (S.mode === 'analyze' ? 'Nhập bệnh án → AI biện chứng dựa trên dữ liệu thể bệnh của ứng dụng, nêu căn cứ và thể cần phân biệt, đề xuất bài thuốc (quân – thần – tá – sứ) và phương huyệt; ứng dụng tự rà soát an toàn.' : 'Nhập bệnh án và phương án của bác sĩ → AI đánh giá, đề xuất thêm/bớt vị thuốc, huyệt và đưa ra phương án sau điều chỉnh.')) + '</p>';
-    if (!loc && S.fn === null) html += '<div class="banner amber">' + icon('info') + '<div>' + (A.setupAI ? '<b>Chưa gắn khóa AI.</b> Mỗi người tự tạo khóa AI miễn phí của mình, ứng dụng không thu phí. <button class="link" data-act="aisetup">Gắn khóa AI</button> hoặc chuyển sang <button class="link" data-act="aieng" data-v="local">Biện chứng trên máy</button>.' : '<b>AI chưa khả dụng ở chế độ xem này.</b> Chức năng phân tích bằng AI chạy khi mở ứng dụng bằng tài khoản đã đăng nhập. Bạn vẫn dùng được <button class="link" data-act="aieng" data-v="local">Biện chứng trên máy</button> hoặc <button class="link" data-act="aidemo">xem kết quả minh họa</button>.') + '</div></div>';
-    if (!loc && S.fn && A.setupAI) html += A.aiMode && A.aiMode() === 'app' ? '<p class="small muted">' + (A.aiLogin && A.aiLogin().required ? (A.aiLogin().signedIn ? 'Đã đăng nhập Google' + (A.aiLogin().name ? ' (' + esc(A.aiLogin().name) + ')' : '') + '. ' : 'Cần đăng nhập Google để dùng AI do ứng dụng gắn sẵn (bấm Phân tích để đăng nhập). ') : '') + (A.aiPass && A.aiPass().on ? 'Dùng AI Gemini do ứng dụng gắn sẵn · mỗi ngày 1 lượt miễn phí, sau đó xem 1 quảng cáo cho mỗi lượt. Hôm nay ' + (A.aiPass().freeLeft ? 'còn lượt miễn phí' : 'đã dùng lượt miễn phí') + (A.aiPass().paid ? ', còn ' + A.aiPass().paid + ' lượt đã nhận' : '') : 'Dùng AI Gemini do ứng dụng gắn sẵn, miễn phí · mỗi máy tối đa ' + A.aiApp().perDay + ' lượt/ngày' + (typeof A.aiApp().left === 'number' ? ', hôm nay còn ' + A.aiApp().left : '')) + '. <button class="link" data-act="aisetup">Chi tiết</button></p>' : '<p class="small muted">Đang dùng khóa AI của bạn. <button class="link" data-act="aisetup">Đổi hoặc gỡ khóa</button></p>';
+    if (!loc && S.fn === null) html += '<div class="banner amber">' + icon('info') + '<div>' + (A.setupAI ? '<b>AI đang tạm ngưng hoặc máy chưa có mạng.</b> Hãy dùng <button class="link" data-act="aieng" data-v="local">Biện chứng trên máy</button>.' : '<b>AI chưa khả dụng ở chế độ xem này.</b> Chức năng phân tích bằng AI chạy khi mở ứng dụng bằng tài khoản đã đăng nhập. Bạn vẫn dùng được <button class="link" data-act="aieng" data-v="local">Biện chứng trên máy</button> hoặc <button class="link" data-act="aidemo">xem kết quả minh họa</button>.') + '</div></div>';
+    if (!loc && S.fn && A.setupAI) html += A.aiMode && A.aiMode() === 'app' ? '<p class="small muted">' + (A.aiLogin && A.aiLogin().required ? (A.aiLogin().signedIn ? 'Đã đăng nhập Google' + (A.aiLogin().name ? ' (' + esc(A.aiLogin().name) + ')' : '') + '. ' : 'Cần đăng nhập Google để dùng AI do ứng dụng gắn sẵn (bấm Phân tích để đăng nhập). ') : '') + (A.aiPass && A.aiPass().on ? 'Dùng AI Gemini do ứng dụng gắn sẵn · mỗi ngày 1 lượt miễn phí, sau đó xem 1 quảng cáo cho mỗi lượt. Hôm nay ' + (A.aiPass().freeLeft ? 'còn lượt miễn phí' : 'đã dùng lượt miễn phí') + (A.aiPass().paid ? ', còn ' + A.aiPass().paid + ' lượt đã nhận' : '') : 'Dùng AI Gemini do ứng dụng gắn sẵn, miễn phí · mỗi máy tối đa ' + A.aiApp().perDay + ' lượt/ngày' + (typeof A.aiApp().left === 'number' ? ', hôm nay còn ' + A.aiApp().left : '')) + '. <button class="link" data-act="aisetup">Chi tiết</button></p>' : '';
     html += '<div class="banner gray">' + icon('shield') + '<div>' + (loc ? 'Bộ máy chạy ngay trên máy của bạn, bệnh án không được gửi đi đâu và không được lưu lại.' : 'Không nhập họ tên, địa chỉ, số điện thoại, số CCCD/BHYT. Bệnh án chỉ được gửi tới AI khi bạn bấm nút, và không được lưu lại trong ứng dụng.') + '</div></div>' +
       (A.Assist ? '<div class="chips"><button class="chip" data-go="fulist">' + icon('clock') + 'Hồ sơ theo dõi' + (A.Assist.caseCount() ? ' · ' + A.Assist.caseCount() : '') + '</button><button class="chip" data-go="myrx">' + icon('star') + 'Nghiệm phương của tôi' + (A.Assist.myrxCount() ? ' · ' + A.Assist.myrxCount() : '') + '</button><button class="chip" data-go="bctrain">' + icon('check') + 'Luyện biện chứng</button></div>' : '') + '</div>';
     if (S.result && !S.editOpen) {
@@ -11474,7 +11476,7 @@ var App = (function () {
       var r = A.BCE.rank(q).list.filter(function (x) { return x.score > 1.2; }).slice(0, 3);
       if (r.length) { out.push('', '**Thể bệnh gần với mô tả:**'); r.forEach(function (x) { out.push('- ' + x.F.d.vn + ' – thể ' + x.F.f.name + ': ' + x.F.f.phap + '; bài ' + x.F.f.phuong + '; huyệt ' + (x.F.f.pts || []).map(function (c) { var p = IDX.point[c]; return p ? p.vn : c; }).join(', ') + '.'); }); }
     }
-    if (!out.length) return 'Chưa tìm thấy mục liên quan trong dữ liệu ứng dụng. Hãy hỏi theo tên huyệt, vị thuốc, bài thuốc, bệnh chứng, hoặc mô tả triệu chứng.' + (A.setupAI ? ' Để hỏi đáp tự do, hãy gắn khóa AI miễn phí của bạn.' : '');
+    if (!out.length) return 'Chưa tìm thấy mục liên quan trong dữ liệu ứng dụng. Hãy hỏi theo tên huyệt, vị thuốc, bài thuốc, bệnh chứng, hoặc mô tả triệu chứng.';
     return '*Trả lời từ dữ liệu trong ứng dụng (chưa bật AI):*\n\n' + out.join('\n');
   }
   function chatScreen(head) {
@@ -11486,7 +11488,7 @@ var App = (function () {
     if (C.busy) html += '<div class="msg bot" id="live">' + (C.live ? A.quoteRefs(A.md(C.live)) : '<div class="dots"><i></i><i></i><i></i></div>') + '</div>';
     if (C.err) html += '<div class="banner cin">' + icon('alert') + '<div>' + esc(errText(C.err)) + '</div></div>';
     html += '</div>';
-    if (!S.fn) html += '<div class="banner amber">' + icon('info') + '<div>Chưa bật AI: câu trả lời được lấy từ dữ liệu có sẵn trong ứng dụng.' + (A.setupAI ? ' <button class="link" data-act="aisetup">Gắn khóa AI miễn phí</button> để hỏi đáp tự do.' : ' Mở ứng dụng bằng tài khoản đã đăng nhập để hỏi đáp tự do với AI.') + '</div></div>';
+    if (!S.fn && !window.YHCT_NATIVE) html += '<div class="banner amber">' + icon('info') + '<div>Chưa bật AI: câu trả lời được lấy từ dữ liệu có sẵn trong ứng dụng.' + (A.setupAI ? '' : ' Mở ứng dụng bằng tài khoản đã đăng nhập để hỏi đáp tự do với AI.') + '</div></div>';
     html += '<div class="composer"><textarea class="in" id="chatin" rows="1" placeholder="Nhập câu hỏi…"></textarea>' + (C.busy ? '<button class="btn" data-act="chatstop" aria-label="Dừng">' + icon('stop') + '</button>' : '<button class="btn primary" data-act="chatsend" aria-label="Gửi">' + icon('send') + '</button>') + '</div>';
     if (C.turns.length) html += '<div class="btns"><button class="btn ghost small" data-act="chatclear">Xóa cuộc trò chuyện</button></div>';
     return { title: 'Trợ lý biện chứng', sub: 'Hỏi đáp chuyên môn', html: html, mount: function (view) {

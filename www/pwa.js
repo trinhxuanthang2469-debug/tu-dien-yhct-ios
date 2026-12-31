@@ -63,50 +63,61 @@
   }
   function hide(el) { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 260); }
 
-  // ---------- mời cài lên màn hình chính ----------
-  var deferred = null;
-  var SNOOZE = 'yhct_install_snooze';
+  // ---------- mời tải app từ cửa hàng, xin đánh giá, chia sẻ ----------
+  var IOS_URL = 'https://apps.apple.com/vn/app/id6840940825';
+  var PLAY_ID = 'https://play.google.com/store/apps/details?id=vn.tudienyhct.app';
+  function playUrl(c) { return PLAY_ID + '&referrer=' + encodeURIComponent('utm_source=web&utm_medium=' + c); }
+  var isAndroid = /Android/i.test(ua), SNOOZE = 'yhct_install_snooze', TWA = 'yhct_twa';
+  // app Android (Google Play) mở trang này qua Trusted Web Activity: lần mở đầu có referrer android-app://
+  if (document.referrer.indexOf('android-app://vn.tudienyhct.app') === 0) LS.set(TWA, '1');
+  var inStoreApp = !!window.YHCT_NATIVE || (standalone && isAndroid && LS.get(TWA) === '1');
   function snoozed() { var t = +LS.get(SNOOZE) || 0; return Date.now() < t; }
   function snooze(days) { LS.set(SNOOZE, String(Date.now() + days * 864e5)); }
+  function openUrl(u) { var w = window.open(u, '_blank', 'noopener'); if (!w && !window.YHCT_NATIVE) location.href = u; }
+  window.addEventListener('beforeinstallprompt', function (e) { if (isAndroid) e.preventDefault(); });
 
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferred = e;
-    if (!standalone && !snoozed()) setTimeout(offer, 2500);
-  });
-  window.addEventListener('appinstalled', function () {
-    deferred = null; var b = document.querySelector('.pwa-bar'); if (b) hide(b);
-  });
-
+  function busy() { return document.querySelector('.pwa-bar') || (A && A.sheetOpen && A.sheetOpen()); }
   function offer() {
-    if (document.querySelector('.pwa-bar') || (A && A.sheetOpen && A.sheetOpen())) { setTimeout(offer, 4000); return; }
-    banner('Cài app lên màn hình chính, dùng cả khi không có mạng.', 'Cài đặt', install, function () { snooze(7); });
+    if (busy()) { setTimeout(offer, 5000); return; }
+    var b = banner(isIOS ? 'Tải app miễn phí trên App Store: mô hình 3D mượt hơn, dùng khi không có mạng.' : 'Tải app miễn phí trên Google Play: mở nhanh, dùng khi không có mạng.', 'Tải app',
+      function () { snooze(30); hide(b); openUrl(isIOS ? IOS_URL : playUrl('banner')); }, function () { snooze(7); });
   }
-  function install() {
-    var b = document.querySelector('.pwa-bar'); if (b) hide(b);
-    if (deferred) {
-      deferred.prompt();
-      deferred.userChoice.then(function (c) { if (c.outcome !== 'accepted') snooze(7); deferred = null; });
-    } else if (isIOS) {
-      iosSteps();
+  // Safari trên iPhone đã có dải Smart App Banner của Apple (thẻ apple-itunes-app) nên không hiện thêm
+  var safari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Zalo|Instagram|GSA/.test(ua);
+  if ((isAndroid || (isIOS && !safari)) && !standalone && !window.YHCT_NATIVE && !snoozed()) setTimeout(offer, 12000);
+
+  // Xin đánh giá: chỉ trong app cài từ cửa hàng, từ ngày dùng thứ 3, mỗi máy hỏi tối đa 2 lần, cách nhau 60 ngày
+  (function () {
+    if (!inStoreApp || !A) return;
+    var K = 'yhct_rate', r; try { r = JSON.parse(LS.get(K) || '{}'); } catch (e) { r = {}; }
+    var today = new Date().toDateString();
+    if (r.day !== today) { r.day = today; r.n = (r.n || 0) + 1; LS.set(K, JSON.stringify(r)); }
+    if (r.done || r.n < 3 || (r.asked || 0) >= 2 || Date.now() - (r.at || 0) < 60 * 864e5) return;
+    function ask() {
+      if (busy()) { setTimeout(ask, 15000); return; }
+      r.asked = (r.asked || 0) + 1; r.at = Date.now(); LS.set(K, JSON.stringify(r));
+      var b = banner('Bạn thấy app thế nào? Đánh giá của bạn giúp nhiều người học YHCT tìm thấy app.', 'Đánh giá', function () {
+        r.done = 1; LS.set(K, JSON.stringify(r)); hide(b); openUrl(window.YHCT_NATIVE ? 'https://apps.apple.com/app/id6840940825?action=write-review' : PLAY_ID);
+      });
     }
+    setTimeout(ask, 90000);
+  })();
+
+  if (A) {
+    // Chia sẻ một mục: gửi đường dẫn trang riêng của mục đó (server.js: /m/… chuyển về trang đúng)
+    A.shareItem = function (key) {
+      var P = { point: 'huyệt', herb: 'vị thuốc', formula: 'bài thuốc', disease: 'bệnh chứng' }, g = key.split(':'), I = A.IDX[g[0]] && A.IDX[g[0]][g[1]];
+      var name = I ? (g[0] === 'herb' && A.herbName ? A.herbName(I) : I.vn) : '', u = 'https://tudienyhct.io.vn/m/' + key;
+      var t = 'Tra cứu ' + P[g[0]] + ' ' + name + ' trên Từ Điển YHCT';
+      var N = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+      if (window.YHCT_NATIVE && N) N.share({ title: t, text: t, url: u }).catch(function () { });
+      else if (navigator.share) navigator.share({ title: t, text: t, url: u }).catch(function () { });
+      else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { A.toast('Đã chép đường dẫn ' + name); }, function () { A.toast(u); });
+      else A.toast(u);
+    };
+    A.actions.shareitem = function (t) { A.shareItem(t.getAttribute('data-key')); };
+    A.installApp = function () { openUrl(isIOS ? IOS_URL : playUrl('menu')); };
   }
-  var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
-  var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-  function iosSteps() {
-    if (!A || !A.sheet) return;
-    A.sheet('<div class="grab"></div><h2 style="font-family:var(--f-display)">Thêm vào màn hình chính</h2>' +
-      '<ol class="pwa-steps">' +
-      '<li><span>Mở trang này bằng <b>Safari</b> (hoặc Chrome trên iOS 16.4 trở lên).</span></li>' +
-      '<li><span>Bấm nút <b>Chia sẻ</b> ' + SHARE + ' ở thanh công cụ.</span></li>' +
-      '<li><span>Kéo xuống, chọn <b>Thêm vào MH chính</b> ' + PLUS + ', rồi bấm <b>Thêm</b>.</span></li>' +
-      '</ol><p class="small muted">Biểu tượng Từ điển YHCT sẽ xuất hiện trên màn hình chính. Mở từ đó, app chạy toàn màn hình và dùng được khi không có mạng.</p>' +
-      '<div class="btns"><button class="btn primary" id="pwa-ok">Đã hiểu</button></div>',
-      function (el) { var b = el.querySelector('#pwa-ok'); if (b) b.onclick = function () { snooze(30); A.closeSheet(); }; });
-  }
-  // iOS không có sự kiện beforeinstallprompt: tự mời sau vài giây
-  if (isIOS && !standalone && !window.YHCT_NATIVE && !snoozed()) setTimeout(offer, 4000);
-  // Cho phép mở hướng dẫn từ nơi khác: App.installApp()
-  if (A) A.installApp = install;
 
   // ---------- nút Quay lại của trình duyệt / điện thoại và đường dẫn sâu ----------
   // Bấm Quay lại: đóng bảng đang mở → lùi một màn hình → về trang đầu (Khám) → (lần nữa) mới thoát app.

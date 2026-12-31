@@ -1,13 +1,11 @@
-// Lớp AI cho bản web (Google Gemini). Hai cách, theo thứ tự ưu tiên:
-//  1. 'own': người dùng tự gắn khóa AI của mình → trình duyệt gọi thẳng tới Google.
-//  2. 'app': ứng dụng gắn sẵn Gemini (bản v62) → trình duyệt gửi tới /api/ai, máy chủ chuyển tiếp bằng khóa của ứng dụng,
-//     có giới hạn lượt theo máy và theo ngày (xem server.js). Bật khi Vibe Host có biến môi trường GEMINI_API_KEY.
+// Lớp AI cho bản web và Android (Google Gemini do ứng dụng gắn sẵn).
+// Trình duyệt gửi tới /api/ai, máy chủ chuyển tiếp bằng khóa của ứng dụng, có giới hạn lượt theo máy và theo ngày (xem server.js).
+// Bật khi Vibe Host có biến môi trường GEMINI_API_KEY. Chức năng tự gắn khóa AI riêng đã bỏ từ 30/12/2026.
 // Cung cấp window.claude.use('sample') với cùng giao diện mà phần Bệnh án AI đang dùng.
 (function () {
   'use strict';
-  var KEY = 'yhct_gemini_key', MODEL = 'yhct_gemini_model', CFG = 'yhct_gemini_cfg';
+  var CFG = 'yhct_gemini_cfg';
   var DEFAULT_MODEL = 'gemini-flash-latest';
-  var API = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var MAX_SIDE = 1568;
   var LIMITS = { images: { maxCount: 4, maxInputBytes: 25 * 1024 * 1024, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] } };
   var SYSTEM = 'Bạn là trợ lý chuyên môn Y học cổ truyền trong ứng dụng Từ điển YHCT, hỗ trợ sinh viên và bác sĩ học tập. Trả lời bằng tiếng Việt, chính xác, thận trọng; nội dung chỉ để tham khảo, quyết định điều trị thuộc về thầy thuốc.';
@@ -16,7 +14,9 @@
   var APP = { enabled: false };
   var appReady = fetch('/api/ai/status', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { enabled: false }; })
     .catch(function () { return { enabled: false }; }).then(function (j) { APP = j || { enabled: false }; return APP; });
-  function mode() { return get(KEY) ? 'own' : APP.enabled ? 'app' : null; }
+  function mode() { return APP.enabled ? 'app' : null; }
+  // xóa khóa AI riêng còn lưu trên máy từ các bản cũ
+  put('yhct_gemini_key', ''); put('yhct_gemini_model', '');
 
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function put(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { } }
@@ -73,9 +73,8 @@
   }
   async function run(input, opts, wantJson) {
     opts = opts || {};
-    var own = mode() === 'own';
-    var model = own ? (get(MODEL) || DEFAULT_MODEL) : 'app:' + (APP.model || DEFAULT_MODEL), level = startLevel(model.replace(/^app:/, ''));
-    if (!own) { var v0 = get(CFG).split('|'); level = v0[0] === model && Date.now() - (+v0[2] || 0) < 7 * 864e5 ? Math.min(2, +v0[1] || 0) : 0; }
+    var model = 'app:' + (APP.model || DEFAULT_MODEL), level = startLevel(model.replace(/^app:/, ''));
+    { var v0 = get(CFG).split('|'); level = v0[0] === model && Date.now() - (+v0[2] || 0) < 7 * 864e5 ? Math.min(2, +v0[1] || 0) : 0; }
     if (level === 0 && wantJson && !opts.schema) level = 1;
     for (;;) {
       try {
@@ -92,12 +91,8 @@
     }
   }
   async function attempt(input, opts, wantJson, model, level) {
-    var key = get(KEY), viaApp = !key && APP.enabled;
-    if (!key && !viaApp) throw err('bad_key');
-    if (window.YHCT_NATIVE && !viaApp && get('yhct_ai_consent') !== '1') {
-      if (!window.confirm('Gửi dữ liệu cho Google Gemini?\n\nĐể phân tích, nội dung bạn nhập (triệu chứng, lưỡi, mạch, tuổi, giới, ghi chú) và ảnh nếu có sẽ được gửi tới Google Gemini bằng khóa AI của bạn. Ứng dụng không lưu các dữ liệu này trên máy chủ. Không nhập họ tên, số điện thoại, số giấy tờ của người bệnh.\n\nBấm OK để đồng ý gửi.')) throw err('cancelled');
-      put('yhct_ai_consent', '1');
-    }
+    var viaApp = APP.enabled;
+    if (!viaApp) throw err('ai_not_configured');
     var msgs = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
     var contents = msgs.map(function (m) { return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }; });
     if (opts.images && opts.images.length) {
@@ -111,12 +106,7 @@
     };
     var res;
     try {
-      res = viaApp
-        ? await fetch('/api/ai', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: opts.signal })
-        : await fetch(API + encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
-          method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify(body), signal: opts.signal
-        });
+      res = await fetch('/api/ai', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: opts.signal });
     } catch (e) {
       if (e && e.name === 'AbortError') throw err('cancelled');
       throw err(navigator.onLine === false ? 'offline' : 'network');
@@ -185,7 +175,7 @@
     return undefined;
   }
   // ---------- lượt AI của ứng dụng: 1 lượt miễn phí mỗi ngày, sau đó mỗi lượt đổi bằng 1 quảng cáo có tặng thưởng ----------
-  // Chỉ bật khi ads-config.js có rewardedSlot (đơn vị "Quảng cáo có tặng thưởng" của AdSense). Không áp dụng cho khóa riêng.
+  // Chỉ bật khi ads-config.js có rewardedSlot (đơn vị "Quảng cáo có tặng thưởng" của AdSense).
   // Không có quảng cáo (chưa được Google duyệt, hết quảng cáo, trình chặn quảng cáo) thì không dùng được AI của ứng dụng.
   // Lượt được đếm ở MÁY CHỦ (server.js: passTake / /api/ai/ad); trình duyệt chỉ hiển thị và xin vé xem quảng cáo.
   function adCfg() { var c = window.YHCT_ADS || {}; return { client: String(c.client || '').trim(), slot: String(APP.rewardedSlot || '').trim(), test: !!(c.rewardedTest || APP.rewardedTest) }; }
@@ -431,63 +421,29 @@
   sample.limits = function () { return Promise.resolve(LIMITS); };
   sample.yhctSchema = true;   // phần Bệnh án AI gửi kèm khuôn JSON qua opts.schema
 
-  // ---------- bảng gắn khóa ----------
+  // ---------- bảng AI của ứng dụng ----------
   function setup() {
     var A = window.App; if (!A || !A.sheet) return;
-    var has = !!get(KEY), app = APP.enabled;
-    A.sheet('<div class="grab"></div><h2 style="font-family:var(--f-display)">' + (app ? 'AI Gemini' : 'Gắn khóa AI miễn phí') + '</h2>' +
-      (app ? '<div class="banner gray" style="margin-bottom:10px"><div class="small"><b>Ứng dụng đã gắn sẵn Gemini, bạn không cần làm gì.</b> ' + (passInfo().on ? 'Mỗi ngày được 1 lượt AI miễn phí; sau đó xem 1 quảng cáo để nhận thêm 1 lượt (tối đa ' + APP.perDay + ' lượt mỗi ngày). Hôm nay: ' + (passInfo().freeLeft ? 'còn lượt miễn phí' : 'đã dùng lượt miễn phí') + (passInfo().paid ? ', còn ' + passInfo().paid + ' lượt đã nhận' : '') : 'Mỗi máy được dùng tối đa ' + APP.perDay + ' lượt mỗi ngày' + (typeof APP.left === 'number' && !has ? ' (hôm nay còn ' + APP.left + ' lượt)' : '')) + '.' + (has ? ' Máy này đang dùng khóa riêng của bạn; gỡ khóa để quay về AI của ứng dụng.' : '') + '</div></div>' +
-        (APP.login && APP.login.required ? '<p class="small">' + (APP.login.signedIn ? 'Đã đăng nhập Google' + (get(NAME) ? ': <b>' + esc(get(NAME)) + '</b>' : '') + '. <button class="link" id="aik-out">Đăng xuất</button>' : 'Cần đăng nhập Google để dùng AI của ứng dụng. <button class="link" id="aik-in">Đăng nhập</button>') + '</p>' : '') +
-        '<p class="small">Nếu cần dùng nhiều hơn, bạn có thể gắn khóa AI <b>miễn phí</b> của riêng mình (Google Gemini). Khóa chỉ lưu trên máy này, trình duyệt gọi thẳng tới Google.</p>'
-        : '<p class="small">Ứng dụng miễn phí và không thu phí AI. Mỗi người tự tạo một khóa AI <b>miễn phí</b> của Google Gemini; khóa chỉ lưu trên máy này, trình duyệt gọi thẳng tới Google.</p>') +
-      '<ol class="pwa-steps">' +
-      '<li><span>Mở <b>aistudio.google.com/apikey</b> (đăng nhập tài khoản Google). <button class="link" id="aik-copy">Sao chép địa chỉ</button></span></li>' +
-      '<li><span>Bấm <b>Create API key</b>, rồi sao chép khóa (dạng <code>AIza…</code>).</span></li>' +
-      '<li><span>Dán vào ô dưới và bấm <b>Lưu và kiểm tra</b>.</span></li></ol>' +
-      '<div class="search" style="margin:10px 0"><input id="aik" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (has ? 'Đã có khóa — dán khóa mới để thay' : 'Dán khóa AI tại đây') + '" style="width:100%"></div>' +
-      '<details class="fold"><summary>Tùy chọn nâng cao</summary><div class="body"><label class="f">Model<input class="in" id="aim" value="' + esc(get(MODEL) || DEFAULT_MODEL) + '" autocapitalize="off" spellcheck="false"></label><p class="small muted">Mặc định <code>' + DEFAULT_MODEL + '</code> (luôn trỏ tới bản Flash mới nhất của Google, có trong gói miễn phí).</p></div></details>' +
-      '<div class="banner amber" style="margin-top:10px"><div class="small">Gói miễn phí của Google có giới hạn số lượt mỗi ngày và Google có thể dùng nội dung gửi lên để cải tiến dịch vụ. <b>Không nhập thông tin định danh người bệnh.</b></div></div>' +
-      '<p class="small" id="aik-msg" role="status"></p>' +
-      '<div class="btns"><button class="btn primary" id="aik-save">Lưu và kiểm tra</button>' + (has ? '<button class="btn ghost" id="aik-del">' + (app ? 'Gỡ khóa, dùng AI của ứng dụng' : 'Gỡ khóa') + '</button>' : '') + '<button class="btn ghost" id="aik-no">Đóng</button></div>',
+    var p = passInfo(), L = APP.login || {};
+    A.sheet('<div class="grab"></div><h2 style="font-family:var(--f-display)">AI Gemini</h2>' +
+      (APP.enabled
+        ? '<div class="banner gray" style="margin-bottom:10px"><div class="small"><b>Ứng dụng đã gắn sẵn Gemini, bạn không cần làm gì.</b> ' + (p.on ? 'Mỗi ngày được 1 lượt AI miễn phí; sau đó xem 1 quảng cáo để nhận thêm 1 lượt (tối đa ' + APP.perDay + ' lượt mỗi ngày). Hôm nay: ' + (p.freeLeft ? 'còn lượt miễn phí' : 'đã dùng lượt miễn phí') + (p.paid ? ', còn ' + p.paid + ' lượt đã nhận' : '') : 'Mỗi máy được dùng tối đa ' + APP.perDay + ' lượt mỗi ngày' + (typeof APP.left === 'number' ? ' (hôm nay còn ' + APP.left + ' lượt)' : '')) + '.</div></div>' +
+          (L.required ? '<p class="small">' + (L.signedIn ? 'Đã đăng nhập Google' + (get(NAME) ? ': <b>' + esc(get(NAME)) + '</b>' : '') + '. <button class="link" id="aik-out">Đăng xuất</button>' : 'Cần đăng nhập Google để dùng AI của ứng dụng. <button class="link" id="aik-in">Đăng nhập</button>') + '</p>' : '')
+        : '<div class="banner gray" style="margin-bottom:10px"><div class="small"><b>AI đang tạm ngưng hoặc máy chưa có mạng.</b> Bạn vẫn dùng được Biện chứng trên máy và mọi mục tra cứu.</div></div>') +
+      '<div class="banner amber" style="margin-top:10px"><div class="small">Nội dung bạn nhập được gửi tới Google Gemini để phân tích; Google có thể dùng nội dung để cải tiến dịch vụ. <b>Không nhập thông tin định danh người bệnh.</b></div></div>' +
+      '<div class="btns"><button class="btn primary" id="aik-no">Đóng</button></div>',
       function (el) {
-        var inp = el.querySelector('#aik'), msg = el.querySelector('#aik-msg'), mod = el.querySelector('#aim');
-        el.querySelector('#aik-copy').onclick = function () {
-          var u = 'https://aistudio.google.com/apikey';
-          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { A.toast('Đã sao chép địa chỉ'); }, function () { msg.textContent = u; });
-          else msg.textContent = u;
-        };
         el.querySelector('#aik-no').onclick = function () { A.closeSheet(); };
         var bo = el.querySelector('#aik-out'); if (bo) bo.onclick = function () { signOut().then(function () { A.closeSheet(); A.toast('Đã đăng xuất'); if (A.refresh) A.refresh(); }); };
         var bi = el.querySelector('#aik-in'); if (bi) bi.onclick = function () { A.closeSheet(); signIn().then(function () { if (A.refresh) A.refresh(); }, function () { }); };
-        var del = el.querySelector('#aik-del');
-        if (del) del.onclick = function () { put(KEY, ''); apply(); A.closeSheet(); A.toast(APP.enabled ? 'Đã gỡ khóa, dùng AI của ứng dụng' : 'Đã gỡ khóa AI'); };
-        el.querySelector('#aik-save').onclick = function () {
-          var k = inp.value.trim() || get(KEY), m = (mod && mod.value.trim()) || DEFAULT_MODEL;
-          if (!k) { inp.focus(); return; }
-          var oldK = get(KEY), oldM = get(MODEL);
-          put(KEY, k); put(MODEL, m === DEFAULT_MODEL ? '' : m);
-          msg.textContent = 'Đang kiểm tra khóa…';
-          run('Trả lời đúng một từ: OK', { }, false).then(function () {
-            apply(); A.closeSheet(); A.toast('Đã bật AI bằng khóa của bạn');
-          }, function (e) {
-            put(KEY, oldK); put(MODEL, oldM);
-            msg.textContent = e.code === 'bad_key' ? 'Khóa không hợp lệ. Kiểm tra lại khóa đã sao chép đủ chưa.' : e.code === 'model_not_found' ? 'Không tìm thấy model "' + m + '". Để trống ô Model để dùng mặc định.' : e.code === 'rate_limited' ? 'Khóa hợp lệ nhưng đã hết lượt miễn phí hôm nay. Thử lại sau.' : 'Chưa kết nối được tới Google AI (' + (e.code || 'lỗi') + '). Kiểm tra mạng rồi thử lại.';
-            if (e.code === 'rate_limited') { put(KEY, k); put(MODEL, m === DEFAULT_MODEL ? '' : m); apply(); }
-          });
-        };
-        setTimeout(function () { inp.focus(); }, 150);
       });
-  }
-  function apply() {
-    var A = window.App;
-    if (A && A.AI && A.AI.setFn) A.AI.setFn(mode() ? sample : null, LIMITS.images);
   }
 
   window.claude = window.claude || { use: function (name) { return appReady.then(function () { return name === 'sample' && mode() ? sample : null; }); } };
   // Script này nạp ngay sau phần app, nên App đã có sẵn
   if (window.App) {
     window.App.setupAI = setup;
-    window.App.aiMode = mode;                       // 'own' | 'app' | null
+    window.App.aiMode = mode;                       // 'app' | null
     window.App.aiApp = function () { return APP; };  // { enabled, model, perDay, perHour, left }
     window.App.aiPass = passInfo;                   // { on, freeLeft, paid } — lượt AI đổi bằng quảng cáo
     afterRedirect();
