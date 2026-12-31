@@ -4,7 +4,7 @@ name: iOS – thử quảng cáo trên máy ảo
 on:
   workflow_dispatch:
   push:
-    branches: [admob]
+    branches: [admob, phan-tich-phuong]
     paths: ['www/**', 'ios/**', 'package*.json', 'scripts/ads-native.js', 'scripts/thu-ios.sh', '.github/workflows/ios-thu-quang-cao.yml']
 
 jobs:
@@ -22,12 +22,12 @@ jobs:
       - name: Bật quảng cáo mẫu và kịch bản thử
         run: |
           mkdir -p www/models
-          curl -fsSL -o www/models/camthao.glb https://tudienyhct.io.vn/models/camthao.glb
+          for m in camthao hoangky; do curl -fsSL -o www/models/$m.glb https://tudienyhct.io.vn/models/$m.glb; done
           sed -i '' "s#admob: { banner: '[^']*' }#admob: { banner: 'ca-app-pub-3940256099942544/2435281174', test: true }#" www/ads-config.js
           cat www/ads-config.js
           python3 - <<'P'
           p='www/index.html'; s=open(p,encoding='utf-8').read()
-          js="<script>setTimeout(function(){var b=[].filter.call(document.querySelectorAll('button'),function(b){return /Tôi đã hiểu/.test(b.innerText)})[0];if(b)b.click();var q=[['tracuu',null],['tracuu','herb:camthao'],['hoctap',null],['kinhlac',null],['tracuu','point:LI4']],i=0;(function n(){if(i>=q.length)return;var x=q[i++];App.tab(x[0]);if(x[1])App.go(x[1]);setTimeout(n,24000)})()},4000)</script>"
+          js="<script>setTimeout(function(){var b=[].filter.call(document.querySelectorAll('button'),function(b){return /Tôi đã hiểu/.test(b.innerText)})[0];if(b)b.click();var q=[function(){App.tab('tracuu')},function(){App.tab('tracuu');App.go('herb:hoangky')},function(){var e=document.querySelector('.anh-g');if(e)e.scrollIntoView({block:'center'})},function(){App.tab('tracuu');App.go('point:GB20')},function(){App.tab('benhan');App.go('ai');var b=document.querySelector('[data-act=aisample]');if(b)b.click()},function(){var b=[].filter.call(document.querySelectorAll('button'),function(b){return /Biện chứng ngay/.test(b.innerText)})[0];if(b)b.click()},function(){App.tab('tracuu');App.go('herb:camthao');setTimeout(function(){var b=document.querySelector('[data-act=shareitem]');if(b)b.click()},3000)}],i=0;(function n(){if(i>=q.length)return;try{q[i++]()}catch(e){console.error('THU '+e)}setTimeout(n,17000)})()},4000)</script>"
           i=s.rindex('</body>'); open(p,'w',encoding='utf-8').write(s[:i]+js+s[i:])
           P
       - run: npx cap sync ios
