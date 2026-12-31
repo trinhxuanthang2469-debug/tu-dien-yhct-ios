@@ -8027,6 +8027,7 @@ var App = (function () {
     if (h.preg) html += '<div class="banner ' + (h.preg === 'cấm' ? 'cin' : 'amber') + '">' + icon('alert') + '<div><b>Phụ nữ có thai:</b> ' + (h.preg === 'cấm' ? 'không dùng.' : 'thận trọng khi dùng.') + '</div></div>';
     html += '<div class="props"><div><div class="k">Tính</div><div class="v">' + esc(h.tinh || '—') + '</div></div><div><div class="k">Vị</div><div class="v">' + esc(h.vi || '—') + '</div></div><div><div class="k">Quy kinh</div><div class="v">' + esc(h.kinh.join(', ') || '—') + '</div></div><div><div class="k">Liều thường dùng</div><div class="v tnum">' + (h.dose ? A.doseText(h.dose) + ' g/ngày' : 'Xem cách dùng') + '</div></div></div>';
     if (window.Herb3D && Herb3D.has(h.id)) html += Herb3D.card(h.id, A.herbName(h));
+    if (window.HerbAnh && HerbAnh.has(h.id)) html += HerbAnh.card(h.id, A.herbName(h));
     if (h.yhct === 0) html += '<div class="banner gray">' + icon('info') + '<div>Vị này không dùng theo lý luận YHCT (chủ yếu dùng theo y học hiện đại, dùng ngoài hoặc là cây độc); không có tính, vị, quy kinh.</div></div>';
     html += '<div class="card"><div class="prose">' + sect('Công năng', h.cn) + sect('Chủ trị', h.ct) + sect(h.dtl ? 'Ghi chú liều dùng' : 'Cách dùng', h.use) + sect('Kiêng kỵ – thận trọng', h.kk) + '</div></div>';
     html += bookInfo(h);
@@ -12443,4 +12444,4 @@ App.start();
 App.Model.prewarm();
 
 </script>
-<script src="phuong.js"></script><script src="ai-web.js"></script><script src="pwa.js"></script><script src="ads-config.js"></script><script src="ads.js"></script><script src="ads-native.js"></script></body></html>
+<script src="anh-thuoc.js"></script><script src="phuong.js"></script><script src="ai-web.js"></script><script src="pwa.js"></script><script src="ads-config.js"></script><script src="ads.js"></script><script src="ads-native.js"></script></body></html>
