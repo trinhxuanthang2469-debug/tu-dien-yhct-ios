@@ -17,8 +17,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: macos-15-intel   # máy arm (macos-26) hay hết chỗ, xem lần dựng 12
+    timeout-minutes: 100
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

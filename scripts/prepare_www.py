@@ -85,7 +85,7 @@ patch(os.path.join(DST, 'pwa.js'), [
 
 # 4) Chính sách quyền riêng tư: iPhone từ 1.3 không gửi gì cho AI
 s = open(os.path.join(DST, 'chinh-sach-quyen-rieng-tu.html'), encoding='utf-8').read()
-i = s.index('<p>Riêng ứng dụng iPhone: nếu bạn tự gắn khóa AI'); j = s.index('</p>', i) + 4
+i = s.index('<p>Riêng ứng dụng iPhone:'); j = s.index('</p>', i) + 4
 s = s[:i] + '<p><b>Ứng dụng iPhone (từ phiên bản 1.3) không có chức năng AI:</b> bệnh án bạn nhập được phân tích ngay trên máy và không gửi đi đâu. Phần nói về AI trong mục này chỉ áp dụng cho trang web và ứng dụng Android.</p>' + s[j:]
 open(os.path.join(DST, 'chinh-sach-quyen-rieng-tu.html'), 'w', encoding='utf-8').write(s)
 
